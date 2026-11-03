@@ -152,7 +152,7 @@
       // sans_charge_dos. 4) À quatre pattes (sans_genoux_sol) puis en planche
       // sur les mains dès 13 (aucun filtre). 12-20 : tenues en fin d'amplitude
       // par la seule force du dos, tempos de 5 s, enchaînements.
-      id: "mob_thoracique", nom: "Colonne thoracique", famille: "mobilite",
+      id: "mob_thoracique", nom: "Haut du dos", famille: "mobilite",
       niveaux: {
         "1": [v("Livre ouvert, bras jusqu'au plafond", "Allongé sur le côté, genoux pliés à hauteur de hanches, bras tendus devant, paumes jointes, lever le bras du dessus à la verticale en 3 s, regard sur la main, genoux serrés l'un sur l'autre, revenir en 3 s, sans douleur.", ["tapis"], reps(6), U),
               v("Dos rond puis droit, dos au mur", "Dos au mur, talons à 20 cm, genoux souples, bras croisés, mains aux épaules, enrouler la tête puis le haut du dos vers l'avant en 3 s, fesses au mur, puis dérouler pour reposer le dos puis la tête au mur, sans douleur.", ["mur"], reps(8)),
@@ -411,7 +411,7 @@
       // niveau 1 et les ciseaux descendus à 10 cm (18) sont déclarés. Tout
       // V inversé s'aborde depuis la planche sur les mains ; toute marche des
       // mains garde les fesses plus hautes que les genoux.
-      id: "mob_chaine_posterieure", nom: "Chaîne postérieure", famille: "mobilite",
+      id: "mob_chaine_posterieure", nom: "Arrière du corps", famille: "mobilite",
       niveaux: {
         "1": [v("Ischios allongé, genou qui se tend", "Allongé sur le dos, un pied à plat, genou plié, l'autre cuisse à la verticale, mains derrière elle, tendre ce genou en 3 s jusqu'à une tension modérée derrière la cuisse, sans douleur, replier, fesses au tapis.", ["tapis"], reps(8), U),
               v("Flexion avant, mains jusqu'aux genoux", "Debout, genoux souples, mains sur les cuisses, enrouler la tête puis le dos, mains glissant jusqu'au-dessus des genoux, en appui dessus, remonter en déroulant, lentement, arrêter si la tête tourne ou si le dos tire.", ["aucun"], reps(5), SCD),

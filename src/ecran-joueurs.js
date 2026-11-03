@@ -53,21 +53,20 @@
     }
     function recolorer() { joueurs.forEach(function (j, i) { j.couleur = RP.COULEURS[i]; }); }
 
-    function blocJoueur(j, i) {
+    // Seul, le niveau d'exercice est celui du parcours, choisi à « Ta partie » : il n'est pas redemandé ici
+    // (décision du 31/10/2026). À partir de deux joueurs, chacun règle le sien.
+    function niveauSolo(j) {
+      return [
+        UI.el("p", { classe: "champ-lib", texte: "Niveau" }),
+        UI.el("p", { classe: "niveau-solo" }, [UI.el("b", { texte: F.typo("Niveau " + j.niveau + " sur " + R.NIVEAU_MAX) }),
+          F.typo(", celui du parcours. Pour le changer, reviens à « Ta partie ».")]),
+        UI.el("p", { classe: "aide", texte: F.typo(R.phaseDe(j.niveau).detail) })
+      ];
+    }
+
+    function niveauReglable(j, i) {
       var phase = R.phaseDe(j.niveau), n = i + 1, cle = function (k) { return k + ":" + i; };
-      return UI.el("section", { classe: "joueur", style: "--joueur:" + j.couleur + ";--joueur-texte:" + RP.couleurTexte(j.couleur) }, [
-        UI.el("div", { classe: "joueur-tete" }, [
-          UI.el("span", { classe: "pastille-joueur", "aria-hidden": "true" }),
-          // Saisie sur téléphone : pas de correction ni de suggestion sur un prénom, majuscule à chaque mot,
-          // touche « OK » du clavier, longueur bornée ; la police fait au moins 16 px (sinon iOS zoome).
-          UI.el("input", { type: "text", maxlength: String(PRENOM_MAX), value: j.prenom, classe: "saisie", placeholder: "Prénom (facultatif)",
-            autocomplete: "off", autocapitalize: "words", autocorrect: "off", spellcheck: "false", enterkeyhint: "done",
-            "aria-label": "Prénom du joueur " + n,
-            oninput: function (e) { j.prenom = e.target.value; },
-            onkeydown: function (e) { if (e.key === "Enter" && e.target.blur) e.target.blur(); } }),
-          joueurs.length > 1 ? UI.el("button", { type: "button", classe: "lien-retirer", texte: "Retirer", "aria-label": "Retirer le joueur " + n,
-            "data-cle": cle("retirer"), onclick: function () { joueurs.splice(i, 1); recolorer(); maj(cle("retirer")); } }) : null
-        ]),
+      return [
         UI.el("p", { classe: "champ-lib", texte: "Niveau" }),
         UI.el("div", { classe: "segments segments-phases", role: "group", "aria-label": "Phase du niveau du joueur " + n }, R.PHASES.map(function (ph) {
           return UI.el("button", { type: "button", classe: "segment" + (ph === phase ? " choisi" : ""),
@@ -81,7 +80,26 @@
           UI.el("button", { type: "button", classe: "bouton bouton-carre", "aria-label": "Monter le niveau du joueur " + n, "data-cle": cle("plus"), texte: "+",
             onclick: function () { j.niveau = Math.min(R.NIVEAU_MAX, j.niveau + 1); maj(cle("plus")); } })
         ]),
-        UI.el("p", { classe: "aide", texte: F.typo(phase.detail) }),
+        UI.el("p", { classe: "aide", texte: F.typo(phase.detail) })
+      ];
+    }
+
+    function blocJoueur(j, i) {
+      var n = i + 1, cle = function (k) { return k + ":" + i; };
+      return UI.el("section", { classe: "joueur", style: "--joueur:" + j.couleur + ";--joueur-texte:" + RP.couleurTexte(j.couleur) }, [
+        UI.el("div", { classe: "joueur-tete" }, [
+          UI.el("span", { classe: "pastille-joueur", "aria-hidden": "true" }),
+          // Saisie sur téléphone : pas de correction ni de suggestion sur un prénom, majuscule à chaque mot,
+          // touche « OK » du clavier, longueur bornée ; la police fait au moins 16 px (sinon iOS zoome).
+          UI.el("input", { type: "text", maxlength: String(PRENOM_MAX), value: j.prenom, classe: "saisie", placeholder: "Prénom (facultatif)",
+            autocomplete: "off", autocapitalize: "words", autocorrect: "off", spellcheck: "false", enterkeyhint: "done",
+            "aria-label": "Prénom du joueur " + n,
+            oninput: function (e) { j.prenom = e.target.value; },
+            onkeydown: function (e) { if (e.key === "Enter" && e.target.blur) e.target.blur(); } }),
+          joueurs.length > 1 ? UI.el("button", { type: "button", classe: "lien-retirer", texte: "Retirer", "aria-label": "Retirer le joueur " + n,
+            "data-cle": cle("retirer"), onclick: function () { joueurs.splice(i, 1); recolorer(); maj(cle("retirer")); } }) : null
+        ])
+      ].concat(joueurs.length === 1 ? niveauSolo(j) : niveauReglable(j, i), [
         UI.el("p", { classe: "champ-lib", id: "eviter-" + n, texte: "Ce que tu dois éviter" }),
         // Chaque filtre est un interrupteur : un vrai bouton, avec son libellé et son état.
         UI.el("ul", { classe: "filtres", "aria-labelledby": "eviter-" + n }, Object.keys(R.FILTRES).map(function (f) {
@@ -95,11 +113,12 @@
             } }, [UI.el("span", { texte: R.FILTRES[f] }), UI.el("i", { classe: "interrupteur", "aria-hidden": "true" })])]);
         })),
         UI.el("p", { classe: "aide", texte: "Les exercices qui ne te conviennent pas sont remplacés par d'autres." })
-      ]);
+      ]));
     }
 
     function dessiner() {
       UI.vider(racine);
+      if (joueurs.length === 1) joueurs[0].niveau = o.plateau.niveau;   // seul : le niveau du parcours (voir niveauSolo)
       var blocs = joueurs.map(blocJoueur);
       if (joueurs.length < JOUEURS_MAX) {
         blocs.push(UI.el("button", { type: "button", classe: "bouton bouton-ajout", "data-cle": "ajout", onclick: function () {

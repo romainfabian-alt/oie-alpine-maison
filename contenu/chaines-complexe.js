@@ -32,7 +32,7 @@
       // « sans_overhead », bras devant à hauteur d'épaules sinon), fente puis
       // rotation du buste, descente en planche (pieds marchés, puis sautés
       // dès 12, puis squat sauté et pompe dès 17).
-      id: "complexe", nom: "Complexe", famille: "complexe",
+      id: "complexe", nom: "Tout le corps", famille: "complexe",
       niveaux: {
         "1": [v("Squat au mur, montée des bras", "Dos au mur, pieds à 40 cm devant, glisser jusqu'à mi-hauteur, remonter, puis monter les bras tendus au-dessus de la tête, sans cambrer, effort modéré.", ["mur"], reps(8), SO),
               v("Demi-squat, bras devant", "Descendre à mi-hauteur en 3 s, remonter debout, puis lever les bras tendus devant jusqu'à hauteur d'épaules et les baisser, genoux dans l'axe des pieds.", ["aucun"], reps(10)),

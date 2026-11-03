@@ -261,7 +261,7 @@
       }
     },
     {
-      id: "adducteurs", nom: "Adducteurs", famille: "membre_inferieur",
+      id: "adducteurs", nom: "Intérieur des cuisses", famille: "membre_inferieur",
       niveaux: {
         "1": [v("Serrage d'un poing entre les genoux", "Allongé sur le dos, genoux pliés, pieds à plat, un poing entre les genoux, serrer doucement 5 s puis relâcher, sans douleur à l'aine.", ["tapis"], reps(8)),
               v("Serrage jambes tendues", "Allongé sur le dos, jambes tendues, serrer les genoux et les chevilles l'un contre l'autre 5 s, relâcher, sans douleur à l'aine.", ["tapis"], reps(8))],

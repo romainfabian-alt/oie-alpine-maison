@@ -1,5 +1,5 @@
 (function (global) {
-  // Les 660 plateaux sont stockés compacts (contenu/plateaux.js, généré) : une
+  // Les 880 plateaux sont stockés compacts (contenu/plateaux.js, généré) : une
   // chaîne de jetons par plateau, décodée à la demande. Les altitudes sont
   // recalculées, jamais stockées.
   var ALTITUDE_DEPART = 2100, ALTITUDE_SOMMET = 3656;   // Tignes, la Grande Motte

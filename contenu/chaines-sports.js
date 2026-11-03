@@ -44,7 +44,7 @@
       // saut. Les tenues buste incliné vers les cuisses sont déclarées
       // sans_charge_dos : la couverture du filtre est assurée par les chaises
       // au mur (dos appuyé) et par les tenues sur un pied, buste moins penché.
-      id: "isometrie_skieur", nom: "Isométrie du skieur", famille: "sports",
+      id: "isometrie_skieur", nom: "Position du skieur", famille: "sports",
       niveaux: {
         "1": [v("Chaise contre le mur, haute", "Dos plaqué au mur, pieds largeur de bassin à 40 cm devant, sur un sol non glissant, genoux fléchis au quart de la hauteur seulement, poids sur tout le pied, effort modéré.", ["mur"], sec(30)),
               v("Position de skieur haute", "Pieds largeur de bassin, plier un peu chevilles et genoux (genoux au quart de la hauteur), buste penché vers l'avant, mains devant à hauteur de hanches, poids sur tout le pied, respirer calmement.", ["aucun"], sec(30))],
@@ -168,7 +168,7 @@
       // fente rapide. Au 17, un excentrique unipodal lent, doigts au mur
       // (cuisses presque parallèles), remplace les fentes sautées hautes : il
       // sert de variante sans saut ni flexion profonde.
-      id: "excentrique_descente", nom: "Excentrique de descente", famille: "sports",
+      id: "excentrique_descente", nom: "Freiner en descente", famille: "sports",
       niveaux: {
         "1": [v("Descente lente au mur", "Dos contre le mur, pieds à 40 cm devant, sur un sol non glissant, glisser en 4 s jusqu'à mi-hauteur, remonter en 1 s, genoux dans l'axe, effort modéré.", ["mur"], reps(8)),
               v("Demi-squat lent", "Pieds largeur de bassin, 4 s de descente jusqu'à mi-chemin des cuisses parallèles, remontée en 1 s, genoux dans l'axe des pieds, talons au sol.", ["aucun"], reps(8))],

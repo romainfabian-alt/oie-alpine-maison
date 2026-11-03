@@ -1,9 +1,13 @@
 (function (global) {
   // Ce que l'app garde sur l'appareil, et seulement là : derniers réglages,
-  // partie en cours, historique. Rien n'est transmis. Toute lecture ou
-  // écriture est protégée : un stockage absent, plein, bloqué ou abîmé ne
-  // bloque jamais le jeu (on repart de zéro).
-  var CLES = { reglages: "oieMaison.reglages", partie: "oieMaison.partie", historique: "oieMaison.historique" };
+  // partie en cours, historique ; depuis le 31/10/2026, l'objectif de la
+  // semaine, le carnet des sommets (motivation.js) et l'affichage (clair,
+  // sombre ou auto). Rien n'est transmis. Toute lecture ou écriture est
+  // protégée : un stockage absent, plein, bloqué ou abîmé ne bloque jamais le
+  // jeu (on repart de zéro).
+  var CLES = { reglages: "oieMaison.reglages", partie: "oieMaison.partie", historique: "oieMaison.historique",
+    objectif: "oieMaison.objectif", carnet: "oieMaison.carnet", apparence: "oieMaison.apparence" };
+  var APPARENCES = ["auto", "clair", "sombre"];
   // Version de la partie enregistrée. À INCRÉMENTER quand contenu/plateaux.js est régénéré après une publication (une partie
   // en cours enregistrée avec les anciens plateaux ne se restaurerait plus, et échouerait à chaque « Reprendre » jusqu'à
   // « Abandonner ») ou quand la forme de l'état d'une partie change. Une sauvegarde d'une autre version est ignorée et
@@ -61,11 +65,29 @@
       effacerPartie: function () { effacer(CLES.partie); },
       lireHistorique: lireHistorique,
       ajouterHistorique: function (e) { return ecrire(CLES.historique, [e].concat(lireHistorique()).slice(0, HISTORIQUE_MAX)); },
-      effacerHistorique: function () { effacer(CLES.historique); }
+      // « Tout effacer » de Mes parties : l'historique et le carnet des sommets (la série se calcule sur l'historique).
+      effacerHistorique: function () { effacer(CLES.historique); effacer(CLES.carnet); },
+      // Objectif de la semaine : 1 à 5 ; absent ou abîmé, null (l'appelant prend le défaut).
+      lireObjectif: function () { var n = lire(CLES.objectif); return typeof n === "number" && n % 1 === 0 && n >= 1 && n <= 5 ? n : null; },
+      ecrireObjectif: function (n) { return ecrire(CLES.objectif, n); },
+      // Carnet des sommets : { thème: date }. Seules les dates valides sont gardées.
+      lireCarnet: function () {
+        var c = lire(CLES.carnet), propre = {};
+        if (c && typeof c === "object" && !Array.isArray(c)) {
+          Object.keys(c).forEach(function (k) { if (typeof c[k] === "number" && isFinite(c[k])) propre[k] = c[k]; });
+        }
+        return propre;
+      },
+      ecrireCarnet: function (c) { return ecrire(CLES.carnet, c); },
+      // Affichage : « auto » (suit le téléphone), « clair » ou « sombre » ; « auto » si absent ou abîmé.
+      lireApparence: function () { var a = lire(CLES.apparence); return APPARENCES.indexOf(a) !== -1 ? a : "auto"; },
+      ecrireApparence: function (a) { return APPARENCES.indexOf(a) !== -1 ? ecrire(CLES.apparence, a) : false; }
     };
   }
 
-  // Ligne d'historique d'une partie finie (podium atteint).
+  // Ligne d'historique d'une partie finie (podium atteint). Depuis le 31/10/2026, chaque joueur garde aussi sa
+  // place dans la partie (id), son nombre de « Trop dur » et s'il a atteint le sommet : de quoi proposer de
+  // changer de niveau (progression.js).
   function entree(p, maintenant) {
     var c = p.chrono || {}, derniere = p.plateau.cases.length - 1;
     return {
@@ -74,7 +96,10 @@
       tours: p.tour,
       complete: p.joueurs.every(function (j) { return j.position === derniere; }),
       joueurs: p.joueurs.slice().sort(function (a, b) { return a.rang - b.rang || a.id - b.id; })
-        .map(function (j) { return { prenom: j.prenom, niveau: j.niveau, rang: j.rang }; })
+        .map(function (j) {
+          return { id: j.id, prenom: j.prenom, niveau: j.niveau, rang: j.rang,
+            tropDur: typeof j.tropDur === "number" ? j.tropDur : 0, sommet: j.position === derniere };
+        })
     };
   }
 
@@ -86,7 +111,7 @@
     }).length;
   }
 
-  var Sauvegarde = { creer: creer, entree: entree, duMois: duMois, CLES: CLES, HISTORIQUE_MAX: HISTORIQUE_MAX };
+  var Sauvegarde = { creer: creer, entree: entree, duMois: duMois, CLES: CLES, HISTORIQUE_MAX: HISTORIQUE_MAX, APPARENCES: APPARENCES };
   if (typeof module !== "undefined" && module.exports) module.exports = Sauvegarde;
   else global.Sauvegarde = Sauvegarde;
 })(typeof globalThis !== "undefined" ? globalThis : this);

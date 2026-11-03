@@ -66,8 +66,9 @@
     { min: 17, max: 20, libelle: "Retour au sport", detail: "Pliométrie intense, réactivité, unipodal explosif." }
   ];
 
-  var DUREES = [30, 45, 60];
-  var DUREE_DEFAUT = 45;
+  // 20 min ajoutée le 31/10/2026 (entretien après la rééducation) ; 30 min par défaut depuis.
+  var DUREES = [20, 30, 45, 60];
+  var DUREE_DEFAUT = 30;
 
   // Sans matériel : ni balle, ni lancer, ni objet du quotidien. La « chaise
   // contre le mur » (isométrie classique) reste permise ; « une chaise » non.

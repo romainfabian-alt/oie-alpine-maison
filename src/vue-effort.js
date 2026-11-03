@@ -253,6 +253,19 @@
     // À rappeler dès que la place change sans redessin (fenêtre redimensionnée).
     function rafraichirSuites() { zonesSuite.forEach(majSuite); }
 
+    // Le dessin validé de l'exercice (contenu/dessins.js, généré) : table « variantes » (clé « chaîne|nom de la variante ») ou
+    // « echauffement » (clé : le texte exact de la ligne). Sans dessin (récupération, fichier absent), la carte reste en texte.
+    // Masqué aux lecteurs d'écran : le titre et la description disent déjà l'exercice.
+    function dessin(table, cle, classe) {
+      var D = global.DESSINS, k = D && D[table] ? D[table][cle] : undefined;
+      if (k === undefined || !D.figures || !D.figures[k]) return null;
+      // Le cadre prend les proportions du dessin (style.css le borne en hauteur) : pas de vide autour d'un dessin couché.
+      var svg = O.depuisHTML(D.figures[k]), vb = /viewBox='[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)'/.exec(D.figures[k]);
+      var attributs = { classe: classe, "aria-hidden": "true" };
+      if (vb) attributs.style = "aspect-ratio: " + vb[1] + " / " + vb[2];
+      return svg ? UI.el("div", attributs, [svg]) : null;
+    }
+
     // cotes : la carte de la tablette, côte à côte (bandeau prénom + niveau) ; sinon celle du téléphone (niveau dans la ligne « sommet »).
     // panneau : en onglets, la carte est le panneau de l'onglet choisi (rôle, identifiant, onglet qui l'étiquette).
     // Le haut de la carte (type, titre, description) prend la place que le bas (dosage, minuteur, « Fait », liens) laisse : le bas
@@ -284,6 +297,7 @@
                 c.materiel ? UI.el("span", { classe: "carte-materiel", texte: c.materiel }) : null]) : null,
               UI.el("h3", { classe: "carte-titre", texte: c.titre }),
               c.allege ? UI.el("p", { classe: "carte-allege", texte: "Version plus facile" }) : null,
+              c.chaine ? dessin("variantes", c.chaine + "|" + c.titre, "carte-dessin") : null,
               zoneSuite(UI.el("p", { classe: "carte-description", texte: PO.insecable(c.description) }))
             ])),
             mot
@@ -446,7 +460,8 @@
         var ligne = UI.el("li", { classe: "echauffement-ligne" }, [
           UI.el("span", { classe: "echauffement-nom", texte: PO.insecable(nom) }, [mot]),
           chrono ? blocMinuteur(chrono, { ligne: true })
-            : dose ? UI.el("span", { classe: "echauffement-dose" }, [doc.createTextNode(m.valeur), m.cote ? UI.el("small", { texte: m.cote }) : null]) : null
+            : dose ? UI.el("span", { classe: "echauffement-dose" }, [doc.createTextNode(m.valeur), m.cote ? UI.el("small", { texte: m.cote }) : null]) : null,
+          dessin("echauffement", l, "echauffement-dessin")
         ]);
         if (chrono) {
           var x = minuteurDe(chrono);

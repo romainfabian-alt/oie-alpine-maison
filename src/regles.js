@@ -235,6 +235,10 @@
     k.pioletPossible = c.pioletPossible;
     k.allege = c.allege + 1;
     e.cartes[e.cartes.indexOf(c)] = k;
+    // Compté par joueur pour la proposition de niveau du podium (progression.js, 31/10/2026). Absent d'une
+    // partie enregistrée avant cette date : il part de zéro.
+    var j = p.joueurs[id];
+    j.tropDur = (typeof j.tropDur === "number" ? j.tropDur : 0) + 1;
     return k;
   }
 

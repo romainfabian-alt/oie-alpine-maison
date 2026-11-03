@@ -61,7 +61,7 @@
       var nom = special ? RP.NOMS[type] : type === "exercice" ? ((bib.chaine(c.chaine) || {}).nom || "") : "";
       var vers = RP.destination(c);
       var fond = type === "sommet" ? "var(--cuivre)" : RP.teinte(i, n, special);
-      lignes.push('<li class="sentier-case case-' + type + (special ? " sentier-speciale" : "") +
+      lignes.push('<li class="sentier-case case-' + type + (type === "sommet" ? "" : " " + RP.cranTeinte(i, n)) + (special ? " sentier-speciale" : "") +
         (i === o.arrivee ? " sentier-arrivee" : "") + '" data-case="' + i + '" style="--cran:' + cran(i) + ";background:" + fond + '">' +
         '<span class="sentier-num">' + (i + 1) + "</span>" + (special ? picto(type) : "") +
         '<span class="sentier-nom">' + esc(nom) +

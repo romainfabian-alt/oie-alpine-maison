@@ -28,6 +28,9 @@ body.mode-tourner #tourner {
 /* Les valeurs visuelles viennent de la maquette validée le 10/10/2026
    (maquettes/ecrans.html) ; les noms de classes, du plan. */
 :root { --sapin-ombre: #1D2C24; --cuivre-fonce: #7A5230; --cuivre-clair: #EBCFAE; --cuivre-eclat: #E4BD92; --eteint: #D8D0C3; }
+/* Couleurs qui étaient écrites en dur, en variables depuis le mode sombre (31/10/2026) : même rendu en clair. */
+:root { --creme: var(--creme); --avis: #F3E6D5; --montagne: #F2EBDF; --voile: rgba(255, 253, 248, .8); --voile-fort: rgba(255, 253, 248, .86);
+  --champ: #FFFFFF; --fond-modal: rgba(58, 46, 34, .45); --maison: var(--sapin); }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
@@ -58,8 +61,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
    de pouce quand la page défile. Le filet de cuivre sous le bandeau est
    peint dans une bande ivoire (box-shadow) pour que le contenu qui défile
    dessous ne le traverse pas. */
+/* Marge sous la barre d'état : iOS 26 floute légèrement le contenu juste dessous (titre flou signalé le 31/10/2026),
+   d'où 14 à 20 px de plus que la zone sûre en haut de chaque écran. */
 .bandeau { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 68px; padding: calc(4px + env(safe-area-inset-top)) 16px 8px; background: var(--ivoire); border-bottom: 1px solid var(--filet);
+  min-height: 68px; padding: calc(16px + env(safe-area-inset-top)) 16px 8px; background: var(--ivoire); border-bottom: 1px solid var(--filet);
   box-shadow: 0 5px 0 var(--ivoire); }
 .bandeau::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -4px; height: 1px; background: var(--cuivre); opacity: .45; }
 .bandeau-gauche, .bandeau-droite { display: flex; align-items: center; min-width: 0; }
@@ -71,7 +76,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--ivoire); border-top: 1px solid var(--filet); }
 
 /* Fenêtres : sur téléphone, la fenêtre monte du bas de l'écran. */
-.modal-fond { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 20; background: rgba(58, 46, 34, .45); display: flex; align-items: flex-end;
+.modal-fond { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 20; background: var(--fond-modal); display: flex; align-items: flex-end;
   justify-content: center; }
 .modal { width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; overflow: auto; border-radius: 24px 24px 0 0;
   background: var(--ivoire); box-shadow: 0 -10px 40px rgba(0, 0, 0, .3); padding-bottom: env(safe-area-inset-bottom); }
@@ -99,6 +104,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .niveau-val { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; min-width: 0;
   font-weight: 600; font-size: 40px; line-height: 1; }
 .niveau-val small { font-size: 16px; font-weight: 500; }
+/* Seul, le niveau du parcours rappelé en une phrase (pas de réglage : il se choisit à « Ta partie »). */
+.niveau-solo { margin: 0; font-size: 17px; line-height: 1.35; }
+.niveau-solo b { font-weight: 600; }
 .interrupteur { flex: none; width: 54px; height: 32px; border-radius: 16px; background: var(--eteint); position: relative; }
 .interrupteur::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
   background: var(--blanc); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
@@ -107,7 +115,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Mode large (tablette en paysage) : bandeau, titre et boutons du bandeau à la taille de la maquette ;
    la fenêtre redevient une boîte centrée. */
-body.mode-large .bandeau { min-height: calc(84px + env(safe-area-inset-top)); padding: calc(6px + env(safe-area-inset-top)) 24px 6px; }
+body.mode-large .bandeau { min-height: calc(94px + env(safe-area-inset-top)); padding: calc(16px + env(safe-area-inset-top)) 24px 6px; }
 body.mode-large .bandeau::after { left: 24px; right: 24px; }
 body.mode-large .bandeau-droite { gap: 12px; flex: 0 1 auto; }
 body.mode-large .bandeau-sous { font-size: 19px; margin: 0 8px 0 0; flex: 0 1 auto; min-width: 0; line-height: 1.2; }
@@ -219,6 +227,7 @@ body.mode-large .modal { border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0
 /* Choix exclusifs en grille : phases 2 × 2, durées sur 3 colonnes, espaces sur 2. */
 .segments-phases, .segments-2 { display: grid; grid-template-columns: 1fr 1fr; }
 .segments-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.segments-4 { display: grid; grid-template-columns: repeat(4, 1fr); }   /* les 4 durées : 20, 30, 45 et 60 min */
 .segments .segment { overflow-wrap: break-word; }
 /* Petit téléphone (320 px) : « Réathlétisation » doit tenir dans une demi-largeur de carte de joueur ;
    le bandeau (Retour, titre) et les deux boutons de l'accueil se resserrent. */
@@ -240,18 +249,18 @@ body.mode-large .pied .bouton-bloc { max-width: 760px; }
 
 /* ---------------------------------------------------------------- accueil */
 .ecran-accueil { width: 100%; max-width: 640px; margin: 0 auto; gap: 14px;
-  padding: calc(4px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+  padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
 .titre-jeu { font-family: "Italiana", serif; font-weight: 400; font-size: 48px; line-height: .98; letter-spacing: .02em; }
 .crete { display: block; width: 100%; max-width: 420px; height: auto; margin: 8px 0 6px; overflow: visible; fill: none; stroke: var(--cuivre);
   stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.crete .crete-maison { stroke: var(--sapin); }
+.crete .crete-maison { stroke: var(--maison); }
 .accroche { font-size: 16px; line-height: 1.35; }
 .reprise { border: 2px solid var(--cuivre); border-radius: 18px; background: var(--papier); padding: 12px 14px 15px; display: flex; flex-direction: column; gap: 10px; }
 .reprise-texte { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: 18px; line-height: 1.3; }
 .reprise-boutons { display: flex; flex-wrap: wrap; gap: 10px; }
 .reprise-boutons .bouton { flex: 1 1 130px; padding: 0 8px; }   /* côte à côte quand la largeur le permet, sinon l'un sous l'autre */
 /* Message court après une erreur : en tête de l'accueil, sans rien de technique. */
-.avis { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--cacao); background: #F3E6D5; border: 2px solid var(--cuivre); border-radius: 12px; padding: 10px 14px; }
+.avis { font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--cacao); background: var(--avis); border: 2px solid var(--cuivre); border-radius: 12px; padding: 10px 14px; }
 .accueil-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
 .accueil-actions .bouton { padding: 0 8px; }
 .accueil-actions .bouton-large { grid-column: 1 / -1; }
@@ -266,6 +275,26 @@ body.mode-large .pied .bouton-bloc { max-width: 760px; }
   text-decoration: underline; text-decoration-color: var(--cuivre); text-underline-offset: 5px; }
 .signature { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--cuivre-fonce); }
 .signature img { display: block; width: 38px; height: auto; }
+/* Objectif de la semaine (31/10/2026) : une pastille par partie visée, pleine quand elle est jouée ; le bloc
+   occupe le vide entre les boutons et le pied de l'accueil. */
+.semaine { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--filet); border-radius: 14px; background: var(--papier); }
+.pastilles-semaine { display: flex; gap: 6px; flex: none; }
+.pastille-semaine { display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--cuivre); }
+.pastille-semaine.faite { background: var(--cuivre); }
+.semaine-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.semaine-texte { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.semaine-serie { font-size: 15px; line-height: 1.3; color: var(--cuivre-fonce); font-weight: 600; }
+.semaine-atteinte { border-color: var(--cuivre); }
+.semaine-atteinte .semaine-texte { color: var(--sapin); }
+/* « Partager le jeu » : discret, sur toute la largeur, avec le pictogramme de partage. */
+.bouton-partage { display: flex; width: 100%; gap: 10px; font-size: 17px; }
+.bouton-partage .picto-lien { flex: none; width: 22px; height: 22px; }
+/* « Affichage : Auto · Clair · Sombre », en bas de l'accueil, au-dessus de la signature. */
+.affichage { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.affichage-lib { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--cuivre-fonce); margin-right: 4px; }
+.affichage-choix { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--filet); border-radius: 999px; background: transparent;
+  color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.affichage-choix.choisi { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); }
 /* Tablette : la colonne reste étroite et se pose au milieu, avec plus d'air. */
 body.mode-large .ecran-accueil { gap: 22px; padding-top: calc(40px + env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 body.mode-large .titre-jeu { font-size: 64px; }
@@ -295,7 +324,7 @@ body.mode-large .intro { max-width: 1100px; }
   padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
 .joueur-tete { display: flex; align-items: center; gap: 14px; padding-left: 4px; }
 /* 20 px : au-dessous de 16 px, iOS zoomerait sur la page à la prise de focus du champ. */
-.saisie { flex: 1; min-width: 0; height: var(--tactile); border-radius: 12px; border: 2px solid var(--cacao); background: var(--blanc);
+.saisie { flex: 1; min-width: 0; height: var(--tactile); border-radius: 12px; border: 2px solid var(--cacao); background: var(--champ); color: var(--cacao);
   padding: 0 14px; font: inherit; font-size: 20px; font-weight: 600; color: var(--cacao); text-overflow: ellipsis; }
 .saisie::placeholder { font-size: 16px; font-weight: 500; color: var(--cacao-doux); }
 .lien-retirer { min-width: var(--tactile); min-height: var(--tactile); display: flex; align-items: center; justify-content: center; padding: 0 4px;
@@ -317,6 +346,19 @@ body.mode-large .intro { max-width: 1100px; }
 .partie-titre { font-weight: 600; font-size: 17px; line-height: 1.3; }
 .partie-joueurs { font-size: 16px; line-height: 1.3; }
 .historique-vide { font-size: 17px; line-height: 1.35; padding: 8px 0; }
+/* Objectif réglable et carnet des sommets (31/10/2026), au-dessus de la liste des parties. */
+.bloc-objectif, .bloc-carnet { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.bloc-carnet .bloc-titre .carnet-compte { font-family: "Jura", sans-serif; font-weight: 600; font-size: 22px; letter-spacing: 0; white-space: nowrap; }
+.carnet { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.carnet-sommet { display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center;
+  padding: 8px 10px; border: 1px dashed var(--filet); border-radius: 12px; color: var(--cacao-doux); }
+.carnet-marque { grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--filet); font-size: 14px; font-weight: 700; }
+.carnet-nom { font-size: 15px; font-weight: 600; line-height: 1.2; }
+.carnet-date { font-size: 13px; line-height: 1.2; }
+.carnet-sommet.atteint { border: 1px solid var(--cuivre); background: var(--papier); color: var(--cacao); }
+.carnet-sommet.atteint .carnet-marque { background: var(--cuivre); border-color: var(--cuivre); color: var(--ivoire); }
+.carnet-sommet.atteint .carnet-date { color: var(--cuivre-fonce); }
 
 /* ---------------------------------------------------------------- règles */
 .regles, .illu { width: 100%; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; }
@@ -339,7 +381,7 @@ body.mode-large .regles .cases-colonne { flex: 1; }
 .case-ligne .case-picto { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--sapin-voile); color: var(--sapin);
   display: flex; align-items: center; justify-content: center; }
 .case-ligne.case-sommet .case-picto { background: var(--cuivre); color: var(--ivoire); }
-.case-ligne.case-piolet .case-picto { background: #F6EBDD; color: var(--cuivre-fonce); }
+.case-ligne.case-piolet .case-picto { background: var(--creme); color: var(--cuivre-fonce); }
 .case-corps { display: flex; flex-direction: column; line-height: 1.3; }
 .case-nom { font-weight: 600; font-size: 17px; color: var(--sapin); }
 .case-effet, .case-solo { font-size: 16px; }
@@ -353,7 +395,7 @@ body.mode-large .illu-etapes { grid-template-columns: repeat(4, 1fr); }
 .illu-dessin svg { display: block; width: 100%; height: 100px; overflow: visible; }
 .illu-titre { font-weight: 600; font-size: 18px; color: var(--sapin); }
 .illu-phrase { font-size: 16px; line-height: 1.25; }
-.trop-dur { font-size: 16px; line-height: 1.36; background: #F6EBDD; border-left: 4px solid var(--cuivre); border-radius: 4px 14px 14px 4px; padding: 10px 14px; }
+.trop-dur { font-size: 16px; line-height: 1.36; background: var(--creme); border-left: 4px solid var(--cuivre); border-radius: 4px 14px 14px 4px; padding: 10px 14px; }
 .trop-dur b { font-weight: 600; color: var(--cuivre-fonce); }
 .pied-note { font-size: 16px; line-height: 1.3; }
 /* Le trait des dessins, repris de L'Oie Alpine. */
@@ -464,7 +506,7 @@ body.mode-large .choix .choix-bouton { flex: 1; }
   border-radius: 16px; text-align: left; }
 .choix-titre { font-size: 21px; font-weight: 600; }
 .choix-detail { font-size: 16px; font-weight: 500; line-height: 1.3; }
-.choix-difficile { border-color: var(--cuivre); background: #F6EBDD; box-shadow: 0 3px 0 var(--cuivre); }
+.choix-difficile { border-color: var(--cuivre); background: var(--creme); box-shadow: 0 3px 0 var(--cuivre); }
 .choix-difficile .choix-titre { color: var(--cuivre-fonce); }
 
 /* ---------------------------------------------------------------- échauffement (vue 5) */
@@ -512,7 +554,7 @@ body.mode-large .securite-ligne { font-size: 18px; }
    posé sur la couleur donne exactement la même teinte. */
 .onglet { flex: 1 1 0; min-width: 0; height: var(--tactile); padding: 0 6px; border-radius: 14px 14px 0 0; display: flex; align-items: center; justify-content: center;
   justify-content: safe center; gap: 6px; font-weight: 600; font-size: 17px; white-space: nowrap; color: var(--cacao); border-top: 4px solid var(--joueur);
-  background: linear-gradient(rgba(255, 253, 248, .8), rgba(255, 253, 248, .8)), var(--joueur);
+  background: linear-gradient(var(--voile), var(--voile)), var(--joueur);
   background: color-mix(in srgb, var(--joueur) 20%, var(--papier)); }
 .onglet.actif { height: 62px; font-size: 20px; background: var(--joueur); color: var(--joueur-texte); }
 /* Le prénom rétrécit avec des points de suspension : sa première lettre ne disparaît jamais. La coche et le
@@ -535,7 +577,7 @@ body.mode-large .securite-ligne { font-size: 18px; }
 .carte.faite { box-shadow: none; }
 .carte-entete { display: none; }
 .carte-reste { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 14px; font-weight: 600; font-size: 16px;
-  background: linear-gradient(rgba(255, 253, 248, .86), rgba(255, 253, 248, .86)), var(--joueur); border-bottom: 1px solid var(--filet);
+  background: linear-gradient(var(--voile-fort), var(--voile-fort)), var(--joueur); border-bottom: 1px solid var(--filet);
   background: color-mix(in srgb, var(--joueur) 14%, var(--papier)); border-bottom: 1px solid color-mix(in srgb, var(--joueur) 30%, transparent); }
 .carte-reste .picto { color: var(--sapin); }
 .carte-niveau { margin-left: auto; font-size: 16px; padding: 2px 11px; border-radius: 20px; background: var(--joueur); color: var(--joueur-texte); white-space: nowrap; }
@@ -555,7 +597,7 @@ body.mode-large .securite-ligne { font-size: 18px; }
 .carte-materiel { margin-left: auto; font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--sapin); background: var(--sapin-voile);
   border-radius: 8px; padding: 3px 10px; }
 .carte-titre { font-weight: 600; font-size: 26px; line-height: 1.12; margin-top: 6px; overflow-wrap: break-word; }
-.carte-allege { align-self: flex-start; margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--cuivre-fonce); background: #F6EBDD;
+.carte-allege { align-self: flex-start; margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--cuivre-fonce); background: var(--creme);
   border-left: 4px solid var(--cuivre); border-radius: 4px; padding: 5px 12px 5px 10px; }
 .carte-description { font-size: 17px; line-height: 1.38; margin-top: 10px; }
 .carte-bas { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
@@ -627,7 +669,7 @@ body.mode-large .ecran-effort { height: 100vh; height: 100dvh; }
 /* Mode large, mais cartes en onglets (la fenêtre n'a pas la place de les mettre côte à côte) : la carte du téléphone, étirée.
    La fenêtre est large et basse : le bas de la carte se range sur deux colonnes (dosage ou minuteur à gauche, « Fait » et liens
    à droite), le bandeau se resserre, et la description garde ses trois lignes. */
-body.mode-large .ecran-effort:not(.ecran-effort-cotes) .bandeau { min-height: calc(64px + env(safe-area-inset-top)); padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: 4px; }
+body.mode-large .ecran-effort:not(.ecran-effort-cotes) .bandeau { min-height: calc(74px + env(safe-area-inset-top)); padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 4px; }
 body.mode-large .ecran-effort:not(.ecran-effort-cotes) .bandeau .bouton { min-height: var(--tactile); }
 body.mode-large .ecran-effort:not(.ecran-effort-cotes) .titre-ecran { font-size: 34px; }
 body.mode-large .ecran-effort:not(.ecran-effort-cotes) .carte-bas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 6px 20px; }
@@ -655,7 +697,7 @@ body.mode-large .ecran-effort:not(.ecran-effort-cotes) .minuteur-principal .minu
 /* Départ : un éclair bref et discret sur le bord. */
 .signal-depart { border-color: var(--cuivre); animation: signal-depart 800ms ease-out 1; }
 @keyframes signal-depart {
-  from { background-color: #F6EBDD; box-shadow: 0 0 0 0 rgba(176, 125, 79, .8); }
+  from { background-color: var(--creme); box-shadow: 0 0 0 0 rgba(176, 125, 79, .8); }
   to { background-color: var(--papier); box-shadow: 0 0 0 12px rgba(176, 125, 79, 0); }
 }
 
@@ -668,11 +710,11 @@ body.mode-large .ecran-effort:not(.ecran-effort-cotes) .minuteur-principal .minu
 .signal-pouls-0 .minuteur-temps { animation: signal-chiffre-a 1s ease-out 1; }
 .signal-pouls-1 .minuteur-temps { animation: signal-chiffre-b 1s ease-out 1; }
 @keyframes signal-pouls-a {
-  from { background-color: #F6EBDD; box-shadow: 0 0 0 10px rgba(176, 125, 79, .7); }
+  from { background-color: var(--creme); box-shadow: 0 0 0 10px rgba(176, 125, 79, .7); }
   to { background-color: var(--papier); box-shadow: 0 0 0 4px rgba(176, 125, 79, .6); }
 }
 @keyframes signal-pouls-b {
-  from { background-color: #F6EBDD; box-shadow: 0 0 0 10px rgba(176, 125, 79, .7); }
+  from { background-color: var(--creme); box-shadow: 0 0 0 10px rgba(176, 125, 79, .7); }
   to { background-color: var(--papier); box-shadow: 0 0 0 4px rgba(176, 125, 79, .6); }
 }
 @keyframes signal-chiffre-a { from { transform: scale(1.22); } to { transform: scale(1); } }
@@ -708,7 +750,7 @@ body.mode-large .ecran-effort:not(.ecran-effort-cotes) .minuteur-principal .minu
 @media (prefers-reduced-motion: reduce) {
   .signal-depart, .signal-pouls-0, .signal-pouls-1, .signal-fin, .signal-cote2, .onglet-signal,
   .signal-pouls-0 .minuteur-temps, .signal-pouls-1 .minuteur-temps, .signal-fin .carte-signal, .signal-cote2 .carte-signal { animation: none; }
-  .signal-depart { background-color: #F6EBDD; box-shadow: 0 0 0 4px rgba(176, 125, 79, .6); }
+  .signal-depart { background-color: var(--creme); box-shadow: 0 0 0 4px rgba(176, 125, 79, .6); }
   .signal-fin, .signal-cote2 { background-color: var(--cuivre-clair); }
   .onglet-signal { background: var(--cuivre-clair); box-shadow: inset 0 0 0 3px var(--cuivre); }
 }
@@ -716,7 +758,7 @@ body.mode-large .ecran-effort:not(.ecran-effort-cotes) .minuteur-principal .minu
 /* ---------------------------------------------------------------- météo, refuge et annonces (vue 11) */
 .decor-montagne { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 210px; pointer-events: none; }
 .decor-montagne .m2 { fill: none; stroke: var(--cuivre); stroke-width: 1.5; opacity: .55; vector-effect: non-scaling-stroke; }
-.decor-montagne .m1 { fill: #F2EBDF; stroke: none; }
+.decor-montagne .m1 { fill: var(--montagne); stroke: none; }
 .etape-seule { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
   width: 100%; padding: 0 max(24px, calc((100% - 640px) / 2)) calc(40px + env(safe-area-inset-bottom)); text-align: center; }
 .etape-seule > * { position: relative; }
@@ -728,7 +770,7 @@ body.mode-large .ecran-effort:not(.ecran-effort-cotes) .minuteur-principal .minu
 .etape-seule .bouton { align-self: stretch; margin-top: 14px; }
 .etape-bandeau { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; padding: 10px 14px; border-radius: 12px; background: var(--sapin-voile); color: var(--sapin); font-weight: 600; }
 .etape-bandeau .picto { flex: none; }
-.etape-annulation { margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px; background: #F6EBDD; color: var(--cuivre-fonce); font-weight: 600; }
+.etape-annulation { margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px; background: var(--creme); color: var(--cuivre-fonce); font-weight: 600; }
 .etape-seule .etape-annulation { margin: 0; }
 body.mode-large .etape-titre { font-size: 72px; }
 body.mode-large .ecran-annonce .etape-titre { font-size: 56px; }
@@ -739,7 +781,7 @@ body.mode-large .etape-seule .bouton { min-height: 72px; font-size: 26px; }
 /* ---------------------------------------------------------------- podium (vue 12) */
 .ecran-podium { position: relative; overflow: hidden; }
 .decor-podium { bottom: 86px; height: 250px; }
-.podium-tete { position: relative; text-align: center; padding: calc(12px + env(safe-area-inset-top)) 20px 0; }
+.podium-tete { position: relative; text-align: center; padding: calc(20px + env(safe-area-inset-top)) 20px 0; }
 .titre-podium { font-family: "Italiana", serif; font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: .04em; margin: 6px 0 0; }
 .podium-tete .crete { height: 30px; width: 100%; max-width: 350px; margin: 8px auto 10px; }
 .sous-titre { font-size: 17px; line-height: 1.35; }
@@ -759,6 +801,19 @@ body.mode-large .etape-seule .bouton { min-height: 72px; font-size: 26px; }
 .marche-bloc { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 12px; color: var(--ivoire); border-radius: 12px 12px 0 0; }
 .marche-rang { font-weight: 600; font-size: 46px; line-height: 1; }
 .marche-rang sup { font-size: 18px; vertical-align: top; position: relative; top: 5px; margin-left: 2px; }
+/* Seul : la marche porte l'altitude atteinte, pas de rang. */
+.marche-rang.marche-altitude { font-size: 26px; white-space: nowrap; }
+/* Titre « 2 410 m » d'une partie arrêtée en solo : les chiffres d'Italiana (1 et 0 comme I et O) se liraient mal. */
+.titre-podium.titre-altitude { font-family: "Jura", sans-serif; font-weight: 600; letter-spacing: 0; font-size: 52px; }
+/* Proposition de niveau au podium (progression.js) : une carte discrète au-dessus de « Nouvelle partie ». */
+.propositions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.proposition { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 2px solid var(--cuivre);
+  border-radius: 12px; background: var(--papier); }
+.proposition-texte { flex: 1 1 220px; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.proposition-boutons { display: flex; gap: 8px; flex: none; }
+.bouton-proposition { min-height: 48px; padding: 0 14px; font-size: 16px; }
+.bouton-proposition.bouton-oui { background: var(--sapin); border-color: var(--sapin); color: var(--ivoire); }
+.proposition-faite { margin: 0; font-size: 15px; font-weight: 600; color: var(--sapin); }
 .marche-note { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 /* Hauteur des marches : un repli en px, puis la mesure sur la fenêtre (dvh) pour les navigateurs qui la connaissent. */
 .marche-1 .marche-bloc { height: 150px; height: clamp(100px, 22.5dvh, 190px); background: var(--cuivre); }
@@ -881,7 +936,7 @@ body.mode-large .marche-3 .marche-bloc, body.mode-large .marche-4 .marche-bloc {
 
 /* Téléphone court (320 × 568, 375 × 667, Android de 720 px) : le podium tient sans faire défiler la page, les boutons du pied restent visibles. */
 @media (max-height: 720px) {
-  body:not(.mode-large) .ecran-podium .podium-tete { padding-top: calc(8px + env(safe-area-inset-top)); }
+  body:not(.mode-large) .ecran-podium .podium-tete { padding-top: calc(16px + env(safe-area-inset-top)); }
   body:not(.mode-large) .ecran-podium .titre-podium { font-size: 52px; margin-top: 2px; }
   body:not(.mode-large) .ecran-podium .podium-tete .crete { height: 24px; margin: 2px auto 6px; }
   body:not(.mode-large) .ecran-podium .sous-titre { font-size: 15px; line-height: 1.3; }
@@ -891,9 +946,80 @@ body.mode-large .marche-3 .marche-bloc, body.mode-large .marche-4 .marche-bloc {
   body:not(.mode-large) .ecran-podium .marche-bloc { padding-top: 8px; }
   body:not(.mode-large) .ecran-podium .marche-rang { font-size: 34px; }
   body:not(.mode-large) .ecran-podium .marche-rang sup { font-size: 14px; top: 3px; }
+  body:not(.mode-large) .ecran-podium .marche-rang.marche-altitude { font-size: 22px; }
   body:not(.mode-large) .ecran-podium .marche-1 .marche-bloc { height: 84px; height: clamp(84px, 14dvh, 190px); }
   body:not(.mode-large) .ecran-podium .marche-2 .marche-bloc { height: 64px; height: clamp(64px, 10.5dvh, 140px); }
   body:not(.mode-large) .ecran-podium .marche-3 .marche-bloc, body:not(.mode-large) .ecran-podium .marche-4 .marche-bloc { height: 50px; height: clamp(50px, 8dvh, 98px); }
   body:not(.mode-large) .ecran-podium .pied { gap: 4px; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   body:not(.mode-large) .ecran-podium .pied .bouton-large { min-height: 56px; font-size: 20px; }
 }
+
+/* ---------------------------------------------------------------- dessins des exercices (03/11/2026)
+   Les dessins validés par Romain (contenu/dessins.js, généré par outils/generer-dessins.js) : silhouette sapin (ivoire
+   de nuit), membres éloignés d'un ton plus clair, liseré de la couleur de la carte, flèches cuivre. Début à gauche, fin
+   à droite. Sur la carte, entre le titre et la description : il rapetisse avant elle quand la place manque. */
+:root { --dessin: #2F4639; --dessin-loin: #94A59A; --dessin-filet: rgba(58, 46, 34, .22); --dessin-tapis: #E3CDB4; --dessin-ombre: rgba(58, 46, 34, .34); }
+.dessin { display: block; flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; height: auto; }
+.dessin-corps, .dessin-loin { stroke: var(--papier); stroke-width: 5.2; stroke-linejoin: round; paint-order: stroke; }
+.dessin-corps { fill: var(--dessin); }
+.dessin-loin { fill: var(--dessin-loin); }
+.dessin-sol { stroke: var(--dessin-filet); stroke-width: 3; stroke-linecap: round; }
+.dessin-tapis { fill: var(--dessin-tapis); }
+.dessin-mur, .dessin-ombre { fill: var(--dessin-filet); }
+g.dessin-ombre { fill: var(--dessin-ombre); }
+.dessin-mur-fond { fill: var(--dessin-filet); opacity: .45; }
+.dessin-objet { fill: var(--cuivre); stroke: var(--papier); stroke-width: 4; paint-order: stroke; }
+.dessin-ligne { stroke: var(--cuivre); stroke-width: 2.5; stroke-dasharray: 3 3; }
+.dessin-fleche { fill: none; stroke: var(--cuivre); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.carte-haut > .carte-dessin { flex: 0 1 auto; min-height: 76px; max-height: 150px; display: flex; margin-top: 10px; }
+.echauffement-ligne { flex-wrap: wrap; }
+.echauffement-dessin { flex: 0 0 100%; order: 3; height: 90px; display: flex; }
+
+/* ================================================================ mode sombre « nuit sapin » (31/10/2026)
+   Thème effectif posé sur <html> par index.html puis src/app.js : data-theme="sombre" quand on a choisi « Sombre »,
+   ou « Auto » avec le téléphone en sombre. Fond sapin très foncé, texte ivoire, bouton principal cuivre. Les
+   variables suffisent presque partout ; les cases du plateau et du sentier ont leur teinte de nuit par cran. */
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --ivoire: #16221B; --papier: #1F2E25; --cacao: #EFE7DA; --sapin: #C9935F; --cuivre: #B9895C;
+  --filet: rgba(239, 231, 218, .18); --cacao-doux: rgba(239, 231, 218, .66); --sapin-voile: #24372C; --blanc: #FFFFFF;
+  --sapin-ombre: #7C5733; --cuivre-fonce: #DDB287; --cuivre-clair: #5A3F26; --cuivre-eclat: #8A5F38; --eteint: #3D4C43;
+  --creme: #33281D; --avis: #33281D; --montagne: #1C2A22; --voile: rgba(22, 34, 27, .8); --voile-fort: rgba(22, 34, 27, .86);
+  --champ: #1F2E25; --fond-modal: rgba(0, 0, 0, .55); --maison: #8FB59B;
+  --dessin: #EFE7DA; --dessin-loin: #8C9A90; --dessin-filet: rgba(239, 231, 218, .28); --dessin-tapis: #5A4532; --dessin-ombre: rgba(0, 0, 0, .4);
+}
+:root[data-theme="sombre"] body { background: var(--ivoire); color: var(--cacao); }
+:root[data-theme="sombre"] .teinte-0 { fill: #213428 !important; background: #213428 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-0, :root[data-theme="sombre"] .sentier-speciale.teinte-0 { fill: #36463A !important; background: #36463A !important; }
+:root[data-theme="sombre"] .teinte-1 { fill: #263428 !important; background: #263428 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-1, :root[data-theme="sombre"] .sentier-speciale.teinte-1 { fill: #3A463A !important; background: #3A463A !important; }
+:root[data-theme="sombre"] .teinte-2 { fill: #2B3429 !important; background: #2B3429 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-2, :root[data-theme="sombre"] .sentier-speciale.teinte-2 { fill: #3F463B !important; background: #3F463B !important; }
+:root[data-theme="sombre"] .teinte-3 { fill: #303329 !important; background: #303329 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-3, :root[data-theme="sombre"] .sentier-speciale.teinte-3 { fill: #43453B !important; background: #43453B !important; }
+:root[data-theme="sombre"] .teinte-4 { fill: #35332A !important; background: #35332A !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-4, :root[data-theme="sombre"] .sentier-speciale.teinte-4 { fill: #48453B !important; background: #48453B !important; }
+:root[data-theme="sombre"] .teinte-5 { fill: #3A332A !important; background: #3A332A !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-5, :root[data-theme="sombre"] .sentier-speciale.teinte-5 { fill: #4C453C !important; background: #4C453C !important; }
+:root[data-theme="sombre"] .teinte-6 { fill: #37342F !important; background: #37342F !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-6, :root[data-theme="sombre"] .sentier-speciale.teinte-6 { fill: #494640 !important; background: #494640 !important; }
+:root[data-theme="sombre"] .teinte-7 { fill: #343433 !important; background: #343433 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-7, :root[data-theme="sombre"] .sentier-speciale.teinte-7 { fill: #474644 !important; background: #474644 !important; }
+:root[data-theme="sombre"] .teinte-8 { fill: #313538 !important; background: #313538 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-8, :root[data-theme="sombre"] .sentier-speciale.teinte-8 { fill: #444748 !important; background: #444748 !important; }
+:root[data-theme="sombre"] .teinte-9 { fill: #2E353C !important; background: #2E353C !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-9, :root[data-theme="sombre"] .sentier-speciale.teinte-9 { fill: #41474C !important; background: #41474C !important; }
+:root[data-theme="sombre"] .teinte-10 { fill: #2B3641 !important; background: #2B3641 !important; }
+:root[data-theme="sombre"] .case-speciale .teinte-10, :root[data-theme="sombre"] .sentier-speciale.teinte-10 { fill: #3F4850 !important; background: #3F4850 !important; }
+/* Le mot du signal (« Terminé », « Côté 2 ») en ivoire sur le fond cuivré : le cuivre sur cuivre se lirait mal de loin. */
+:root[data-theme="sombre"] .carte-signal, :root[data-theme="sombre"] .ligne-signal { color: var(--cacao); }
+/* Les trois cases du dessin « Avance » des règles : leurs teintes de nuit (prairie, rocher, neige). */
+:root[data-theme="sombre"] .ill-case[x="10"] { fill: #213528 !important; }
+:root[data-theme="sombre"] .ill-case[x="80"] { fill: #3A332A !important; }
+:root[data-theme="sombre"] .ill-case[x="150"] { fill: #2B3641 !important; }
+/* Podium avec une proposition de niveau (31/10/2026) : le pied grandit d'une carte, les marches baissent d'autant et rien
+   ne remonte sous le titre. En fin de fichier et précédé de « body » pour passer devant les règles des téléphones courts. */
+body .ecran-podium.avec-propositions .marche-1 .marche-bloc { height: 90px; height: clamp(56px, 10dvh, 150px); }
+body .ecran-podium.avec-propositions .marche-2 .marche-bloc { height: 70px; height: clamp(44px, 7.5dvh, 110px); }
+body .ecran-podium.avec-propositions .marche-3 .marche-bloc, body .ecran-podium.avec-propositions .marche-4 .marche-bloc { height: 56px; height: clamp(36px, 5.5dvh, 80px); }
+body .ecran-podium.avec-propositions .decor-podium { display: none; }

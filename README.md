@@ -8,11 +8,14 @@ Adresse du site : https://romainfabian-alt.github.io/oie-alpine-maison/
 
 - 1 à 4 joueurs sur le même appareil, en tour simultané : tout le monde lance,
   puis tout le monde fait son exercice en même temps.
-- 11 thèmes, 20 niveaux, 3 durées de partie (30, 45 ou 60 min).
+- 11 thèmes, 20 niveaux, 4 durées de partie (20, 30, 45 ou 60 min).
 - Sans matériel : le sol, un mur, un tapis. Rien d'autre.
 - Des exercices toujours adaptés au niveau de chaque joueur et à ce qu'il doit
   éviter (filtres de blessure).
 - Reprise automatique d'une partie interrompue.
+- Pour durer : proposition de monter ou descendre d'un niveau, objectif de la
+  semaine et série, carnet des 11 sommets.
+- Mode sombre « nuit sapin », automatique ou au choix ; bouton « Partager le jeu ».
 - Fonctionne hors ligne une fois ouverte.
 - Tout reste sur l'appareil : rien n'est transmis.
 
@@ -64,15 +67,16 @@ Texte à transmettre avec le lien ou le QR code.
      Renforcement (6 à 11), Réathlétisation (12 à 16), Retour au sport (17 à 20).
      Plus le niveau du parcours est haut, plus il y a d'avalanches et de
      crevasses. Il n'y a ni test ni plafond : chacun choisit librement.
-   - Durée : 30, 45 (par défaut) ou 60 minutes de jeu en solo, échauffement non
-     compris. Les plateaux comptent 40, 60 ou 82 cases, de 2 100 m (départ) à
+   - Durée : 20, 30 (par défaut), 45 ou 60 minutes de jeu en solo, échauffement
+     non compris. Les plateaux comptent 26, 40, 60 ou 82 cases, de 2 100 m (départ) à
      3 656 m (le sommet, la Grande Motte). L'écran annonce la durée seul et à
      4 joueurs. Ce sont des estimations par simulation : le podium affiche le
      chrono réel de la partie, pour les recaler après les premières parties.
    - Espace : « Petit espace » (2 × 2 m, tout se fait sur place) ou « De la
      place » (4 à 6 m, les exercices avec déplacement sont autorisés).
 2. **Les grimpeurs** : de 1 à 4 joueurs. Pour chacun, un prénom (facultatif),
-   un niveau (phase puis cran) et ce qu'il doit éviter, parmi cinq filtres :
+   un niveau (phase puis cran ; seul, il n'est pas redemandé : c'est celui du
+   parcours, choisi à « Ta partie ») et ce qu'il doit éviter, parmi cinq filtres :
    sans saut ni impact, sans bras au-dessus de la tête, sans appui sur les
    genoux, sans flexion profonde du genou, sans charge sur le dos. Les derniers
    réglages sont proposés à nouveau à la partie suivante : chaque joueur
@@ -81,12 +85,13 @@ Texte à transmettre avec le lien ou le QR code.
    du parcours, il prend le niveau du parcours choisi cette fois. Un joueur
    ajouté prend aussi le niveau du parcours. Un « Retour » vers « Ta partie »
    puis « Suivant » ne fait rien perdre de ce qui vient d'être saisi.
-3. **Comment on joue** : la règle de sécurité (sol qui ne glisse pas, place
-   autour de soi, chaussures ou pieds nus), les quatre étapes d'un tour en
-   dessins et les cases à connaître.
+3. **Comment on joue**, à la toute première partie de l'appareil seulement :
+   les quatre étapes d'un tour en dessins et les cases à connaître. Ensuite on
+   va droit à l'échauffement ; les règles restent dans l'accueil.
 4. **L'échauffement** du thème, guidé et chronométré, fait une seule fois par
    tous les joueurs ensemble. Il respecte les filtres de tous les joueurs et
-   l'espace choisi.
+   l'espace choisi. La règle de sécurité (sol qui ne glisse pas, place autour
+   de soi, chaussures ou pieds nus) est au-dessus de « C'est parti ».
 
 ### Un tour
 
@@ -116,7 +121,7 @@ sans le bonus de la case.
 |---|---|
 | Départ | L'échauffement du thème, tous ensemble, avant le premier lancer |
 | Avalanche | Redescend à la case indiquée |
-| Crevasse | Un gainage à son niveau, tiré au hasard parmi le gainage antérieur, latéral ou postérieur ; au tour suivant, pas de lancer, un gainage de plus |
+| Crevasse | Un gainage à son niveau, tiré au hasard parmi le gainage face, de côté ou dos ; au tour suivant, pas de lancer, un gainage de plus |
 | Refuge | Pause, aucun effort ce tour |
 | Météo | Une carte tirée au hasard pour tout le monde : tous avancent ou reculent, ou seulement le premier ou le dernier, ou un exercice commun |
 | Col | Au choix, facile (dosage normal, +1 case) ou difficile (même exercice avec moitié plus de volume, +3 cases) |
@@ -128,8 +133,15 @@ sans le bonus de la case.
   même tour donnent des ex aequo. La partie continue jusqu'à l'arrivée de tous.
 - « Terminer » arrête la partie à tout moment et classe les joueurs encore en
   course selon leur position. Il propose aussi d'abandonner sans classement.
-- Le podium affiche le classement et le chrono. La partie entre dans « Mes
-  parties ».
+- Le podium affiche le classement et le chrono. « Au sommet » seulement quand
+  tout le monde y est ; seul, une partie arrêtée affiche l'altitude atteinte, sans
+  rang. La partie entre dans « Mes parties ».
+- **Proposition de niveau**, au podium, jamais automatique (le joueur répond
+  « Oui » ou « Non merci », reconnu par son prénom) : monter d'un niveau après
+  3 parties de suite au même niveau, sommet atteint, sans « Trop dur » (puis
+  toutes les 3 parties tant que la série dure) ; descendre d'un niveau quand
+  « Trop dur » a été touché 3 fois ou plus dans la partie. « Oui » enregistre le
+  niveau pour la partie suivante (`src/progression.js`).
 
 ### Reprise et Mes parties
 
@@ -140,9 +152,24 @@ sans le bonus de la case.
   une autre application), n'est pas compté dans le chrono.
 - Une seule partie en cours à la fois. En lancer une nouvelle après confirmation
   remplace l'ancienne. Une partie abandonnée n'entre pas dans « Mes parties ».
-- « Mes parties » liste les 200 dernières parties (date, thème, niveau, durée,
-  joueurs et rangs) et compte celles du mois. « Tout effacer » vide cette liste,
-  après confirmation.
+- « Mes parties » règle l'objectif de la semaine (1 à 5 parties, 2 par défaut,
+  semaine du lundi au dimanche), montre la série (semaines d'affilée où il est
+  tenu) et le carnet des 11 sommets (un thème coché à la première arrivée au
+  sommet). L'accueil rappelle l'objectif et la série. Toute partie de
+  l'historique compte ; une partie abandonnée n'y entre pas (`src/motivation.js`).
+- Puis la liste des 200 dernières parties (date, thème, niveau, durée, joueurs et
+  rangs) et le compte du mois. « Tout effacer » vide la liste et le carnet, après
+  confirmation.
+
+### Affichage et partage
+
+- « Affichage : Auto · Clair · Sombre » en bas de l'accueil. Auto suit le
+  téléphone. Le mode sombre « nuit sapin » : fond sapin très foncé, texte ivoire,
+  bouton principal cuivre, cases du plateau en teintes de nuit
+  (`:root[data-theme="sombre"]` dans `style.css`). `index.html` pose le thème
+  avant le premier dessin, `src/app.js` le tient à jour.
+- « Partager le jeu » ouvre la feuille de partage du téléphone (sinon le lien est
+  copié, ou affiché).
 
 ### Selon l'appareil
 
@@ -195,7 +222,7 @@ va à la console, sans plus.
 
 - 11 thèmes, 42 mouvements (chaînes de progression) déclinés sur 20 niveaux, soit
   plus de 2 000 variantes d'exercices.
-- 660 plateaux figés : 11 thèmes × 20 niveaux × 3 durées. Ils sont générés par
+- 880 plateaux figés : 11 thèmes × 20 niveaux × 4 durées. Ils sont générés par
   script à partir de règles, puis ne changent plus.
 - 12 cartes météo, un échauffement par thème.
 - Matériel déclaré par exercice : aucun, mur ou tapis. Ni balle, ni lancer, ni
@@ -213,7 +240,7 @@ modifient pas sans son accord, jamais depuis l'app. `contenu/plateaux.js` et
 
 | Commande | Effet |
 |---|---|
-| `node outils/generer-plateaux.js` | Écrit `contenu/plateaux.js` (les 660 plateaux) |
+| `node outils/generer-plateaux.js` | Écrit `contenu/plateaux.js` (les 880 plateaux) |
 | `node outils/generer-durees.js` | Écrit `contenu/durees.js` (tours médians seul et à 4, 10 000 parties simulées par plateau, environ 8 minutes) |
 | `node outils/exporter-relecture.js` | Écrit `relecture/<famille>.html` et `relecture/evenements.html`, les pages que le kiné relit ligne à ligne |
 | `node outils/simuler.js` | Simule des parties pour estimer leur durée |
@@ -221,7 +248,7 @@ modifient pas sans son accord, jamais depuis l'app. `contenu/plateaux.js` et
 
 Après toute modification des chaînes ou du générateur (`outils/generateur.js`) :
 `generer-plateaux`, puis `generer-durees`, puis les tests. Les longueurs de
-plateau (40, 60 et 82 cases) sont dans `outils/generateur.js` (`LONGUEURS`), le
+plateau (26, 40, 60 et 82 cases) sont dans `outils/generateur.js` (`LONGUEURS`), le
 modèle de minutes par tour dans `src/estimation.js`.
 
 **Si les plateaux sont régénérés après une publication, incrémente aussi
@@ -241,9 +268,12 @@ il n'y a ni compte ni serveur.
 |---|---|
 | `oieMaison.reglages` | Derniers réglages : thème, niveau, durée, espace, joueurs |
 | `oieMaison.partie` | Partie en cours |
-| `oieMaison.historique` | Mes parties (200 au plus) |
+| `oieMaison.historique` | Mes parties (200 au plus), avec, par joueur, les « Trop dur » et le sommet atteint |
+| `oieMaison.objectif` | Objectif de la semaine (1 à 5 parties) |
+| `oieMaison.carnet` | Carnet des sommets : thèmes dont le sommet a été atteint, avec la date |
+| `oieMaison.apparence` | Affichage : `auto`, `clair` ou `sombre` |
 
-Trois clés, donc. L'ancienne clé `oieMaison.son` (préférence du son, retiré le
+Six clés, donc (les trois dernières depuis le 31/10/2026). L'ancienne clé `oieMaison.son` (préférence du son, retiré le
 22/10/2026) n'est plus lue ni écrite ; au démarrage, l'app la retire des appareils
 où elle traîne encore (`src/app.js`, une ligne protégée par `try/catch`).
 
@@ -309,8 +339,12 @@ patients.
 - [ ] L'écran ne se met pas en veille pendant la partie.
 - [ ] Reprise de la partie après un appel et après la fermeture de l'app.
 - [ ] Carte d'effort lisible à 2 m, téléphone posé au sol.
-- [ ] Durée réelle des trois longueurs de partie (30, 45 et 60 min), lue sur le
-      chrono du podium.
+- [ ] Durée réelle des quatre longueurs de partie (20, 30, 45 et 60 min), lue sur
+      le chrono du podium.
+- [ ] Titre de l'accueil net sous la barre d'état (iPhone sous iOS 26).
+- [ ] Mode sombre : réglé sur Sombre, puis sur Auto avec le téléphone en sombre ;
+      l'heure et la batterie restent lisibles en haut de l'écran.
+- [ ] « Partager le jeu » ouvre bien la feuille de partage.
 - [ ] Une partie complète en mode avion.
 
 ## 9. Structure des dossiers

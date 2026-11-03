@@ -1,7 +1,7 @@
 // Numéro de version du cache : à incrémenter (oie-maison-v2, v3...) à CHAQUE
 // modification d'un fichier listé dans FICHIERS, dès que l'app est publiée.
 // Sans ça, les téléphones déjà installés gardent l'ancienne version.
-var CACHE = "oie-maison-v3";
+var CACHE = "oie-maison-v4";
 // Tous les caches de cette application commencent ainsi. L'origine (romainfabian-alt.github.io) est partagée avec d'autres
 // applications du cabinet (L'Oie Alpine, Réactivité), dont le stockage de cache est commun : on ne supprime jamais que
 // les anciens caches de celle-ci.
@@ -31,6 +31,7 @@ var FICHIERS = [
   "./contenu/chaines-sports.js",
   "./contenu/chaines-mobilite.js",
   "./contenu/evenements.js",
+  "./contenu/dessins.js",
   "./contenu/plateaux.js",
   "./contenu/durees.js",
   "./src/bibliotheque.js",
@@ -38,6 +39,8 @@ var FICHIERS = [
   "./src/resolution.js",
   "./src/regles.js",
   "./src/sauvegarde.js",
+  "./src/progression.js",
+  "./src/motivation.js",
   "./src/parcours.js",
   "./src/estimation.js",
   "./src/minuteur.js",

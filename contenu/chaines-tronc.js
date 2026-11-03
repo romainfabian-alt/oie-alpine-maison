@@ -24,7 +24,7 @@
     {
       // Chaîne de la crevasse et de la météo « orage » : chaque niveau garde
       // une variante en durée compatible avec chaque filtre.
-      id: "gainage_anterieur", nom: "Gainage antérieur", famille: "tronc",
+      id: "gainage_anterieur", nom: "Gainage face", famille: "tronc",
       niveaux: {
         "1": [v("Planche debout mains au mur", "Face au mur, mains à plat à hauteur d'épaules, reculer les pieds d'un grand pas, corps aligné des talons à la tête, ventre rentré, respirer calmement.", ["mur"], sec(20)),
               v("Planche sur les genoux courte", "Avant-bras au sol sous les épaules, genoux sur le tapis, corps aligné des genoux à la tête, sans creuser le bas du dos, effort modéré, environ 6 sur 10.", ["tapis"], sec(15), SGS)],
@@ -80,7 +80,7 @@
     },
     {
       // Chaîne de la météo « tempête ».
-      id: "gainage_lateral", nom: "Gainage latéral", famille: "tronc",
+      id: "gainage_lateral", nom: "Gainage de côté", famille: "tronc",
       niveaux: {
         "1": [v("Planche latérale debout au mur", "De profil au mur, avant-bras posé dessus à hauteur d'épaule, pieds joints à 50 cm du mur, corps aligné, tenir sans laisser la hanche s'approcher du mur.", ["mur"], sec(20), U),
               v("Planche latérale sur les genoux", "Sur le côté, avant-bras sous l'épaule, genoux pliés, monter le bassin pour aligner genoux, hanches et épaules, tenir, effort modéré, environ 6 sur 10.", ["tapis"], sec(15), SGS_U)],
@@ -131,7 +131,7 @@
       }
     },
     {
-      id: "gainage_posterieur", nom: "Gainage postérieur", famille: "tronc",
+      id: "gainage_posterieur", nom: "Gainage dos", famille: "tronc",
       niveaux: {
         "1": [v("Superman alterné", "À plat ventre sur le tapis, bras tendus devant, lever un bras et la jambe opposée de quelques centimètres 2 s, changer, regard vers le tapis.", ["tapis"], reps(8), SO_U),
               v("Jambe levée à plat ventre", "À plat ventre, front posé sur les mains, lever une jambe tendue de 10 cm en serrant le fessier, 2 s, reposer, sans cambrer, effort modéré.", ["tapis"], reps(8), U)],
@@ -186,7 +186,7 @@
       // genoux décollés, planche puis ours avec retrait d'un bras. Bras tendu
       // devant à quatre pattes ou en planche : sans_overhead, comme le
       // superman bras tendus du gainage postérieur.
-      id: "anti_rotation", nom: "Anti-rotation", famille: "tronc",
+      id: "anti_rotation", nom: "Tenir sans tourner", famille: "tronc",
       niveaux: {
         "1": [v("Planche au mur, une main levée", "Face au mur, mains à hauteur d'épaules, pieds reculés d'un grand pas, lever une main de 5 cm 2 s, la reposer, alterner, bassin et épaules immobiles.", ["mur"], reps(6), U),
               v("Bird dog, jambe seule", "À quatre pattes sur le tapis, mains sous les épaules, genoux sous les hanches, tendre une jambe en arrière à hauteur de hanche 2 s, revenir, alterner, dos plat.", ["tapis"], reps(8), SGS_U)],
@@ -315,7 +315,7 @@
       // Flexion du tronc contrôlée, bas du dos plaqué, nuque relâchée : dead
       // bug, relevés de buste, hollow, V-up. Bras tendus derrière la tête
       // (dead bug complet, hollow complet, V-up classique) : sans_overhead.
-      id: "flexion_controlee", nom: "Flexion contrôlée", famille: "tronc",
+      id: "flexion_controlee", nom: "Enroulement du buste", famille: "tronc",
       niveaux: {
         "1": [v("Bas du dos plaqué", "Allongé sur le dos, genoux pliés, pieds à plat, rentrer le ventre pour plaquer le bas du dos contre le tapis, tenir 5 s, relâcher, nuque relâchée.", ["tapis"], reps(8)),
               v("Pied levé, dos plaqué", "Allongé sur le dos, genoux pliés, bas du dos plaqué, lever un pied de 10 cm genou plié 2 s, le reposer, alterner, bassin immobile, nuque relâchée.", ["tapis"], reps(8), U)],

@@ -31,7 +31,7 @@
       // Du mur au sol, puis pieds au mur (pompes déclinées), appui
       // asymétrique (archer) et une main assistée. Pas d'impact : les mains
       // qui quittent le sol relèvent de « poussee_explosive ».
-      id: "poussee_horizontale", nom: "Poussée horizontale", famille: "membre_superieur",
+      id: "poussee_horizontale", nom: "Pompes", famille: "membre_superieur",
       niveaux: {
         "1": [v("Pompes au mur", "Face au mur, mains à plat à hauteur d'épaules, un grand pas en arrière, plier les coudes à 45° du buste, puis pousser, corps aligné des talons à la tête.", ["mur"], reps(10)),
               v("Pompe au mur tenue à mi-course", "Face au mur, mains à hauteur d'épaules, plier les coudes à mi-course et tenir, corps aligné, épaules loin des oreilles, effort modéré, environ 6 sur 10.", ["mur"], sec(15))],
@@ -98,7 +98,7 @@
       // Du mur (buste penché) au V inversé, puis pieds au mur et corps en L ;
       // poirier ventre face au mur à partir de 17 seulement, avec la sortie
       // décrite (redescendre en marchant).
-      id: "poussee_verticale", nom: "Poussée verticale", famille: "membre_superieur",
+      id: "poussee_verticale", nom: "Poussée vers le haut", famille: "membre_superieur",
       exclueParFiltre: { sans_overhead: "poussee_horizontale" },
       niveaux: {
         "1": [v("Poussée au mur, bras levés", "Face au mur, bras tendus, mains au mur au-dessus de la tête, pousser le mur et tenir 5 s, nuque relâchée, sans cambrer, effort modéré, environ 6 sur 10.", ["mur"], reps(8), SO),
@@ -221,7 +221,7 @@
       // dans les rotations, sauf la rotation à 90° dos au mur (coude à hauteur
       // d'épaule, main vers le plafond), déclarée sans_overhead : c'est la
       // position d'appréhension de l'épaule instable. Aucun impact.
-      id: "coiffe_scapula", nom: "Coiffe et scapula", famille: "membre_superieur",
+      id: "coiffe_scapula", nom: "Stabilité de l'épaule", famille: "membre_superieur",
       niveaux: {
         "1": [v("Rotation externe isométrique au mur", "De profil au mur, bras qui travaille côté mur, coude collé au corps plié à 90°, dos du poignet contre le mur, pousser vers l'extérieur 5 s sans bouger, effort modéré, environ 5 sur 10.", ["mur"], reps(8), U),
               v("Rotation interne contre sa main", "Coude collé au corps plié à 90°, paume vers le ventre, l'autre main contre la paume : pousser vers le ventre 5 s, l'autre main résiste, sans bouger, effort modéré, environ 5 sur 10.", ["aucun"], reps(8), U)],
@@ -290,7 +290,7 @@
       // 12+ : mains qui quittent le mur puis le sol (sans_saut), réception
       // souple coudes fléchis ; pompes claquées dès 17. Une variante sans
       // impact, mains au contact du sol, reste à chaque niveau.
-      id: "poussee_explosive", nom: "Poussée explosive", famille: "membre_superieur",
+      id: "poussee_explosive", nom: "Poussée rapide", famille: "membre_superieur",
       niveaux: {
         "1": [v("Pompes au mur, poussée vive", "Mains au mur à hauteur d'épaules, un grand pas en arrière, descendre la poitrine vers le mur en 3 s, pousser vivement sans décoller les mains, corps aligné.", ["mur"], reps(8)),
               v("Pompe au mur, départ arrêté", "Mains au mur à hauteur d'épaules, coudes pliés à mi-course, tenir 2 s, pousser vivement jusqu'aux bras tendus sans décoller les mains, revenir en 3 s.", ["mur"], reps(6))],
@@ -355,7 +355,7 @@
       // passage de l'ours au crabe, déplacements sur 4 m (deplacement) dès
       // 12 et petits sauts des pieds en ours (sans_saut) dès 16. Chaque
       // niveau garde une variante sur place, sans impact.
-      id: "appuis_transferts", nom: "Appuis et transferts", famille: "membre_superieur",
+      id: "appuis_transferts", nom: "Appuis sur les mains", famille: "membre_superieur",
       niveaux: {
         "1": [v("Transferts d'appui au mur", "Face au mur, mains à plat à hauteur d'épaules, un pas en arrière, porter le poids sur une main puis sur l'autre en 2 s, corps aligné, épaules basses.", ["mur"], reps(8), U),
               v("Quadrupédie, transferts de poids", "À quatre pattes sur le tapis, mains sous les épaules, porter lentement le poids vers l'avant au-dessus des mains, puis vers l'arrière, dos plat, doigts écartés.", ["tapis"], reps(10), SGS)],

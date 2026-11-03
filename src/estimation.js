@@ -36,16 +36,17 @@
     return Math.floor(m / 60) + " h " + (m % 60 < 10 ? "0" : "") + (m % 60);
   }
 
-  // chrono : { debut (échauffement), depart (premier lancer), fin (podium) } en ms.
-  function chronoPartie(chrono, tours, nbJoueurs) {
+  // chrono : { debut (échauffement), depart (premier lancer), fin (podium) } en ms. « Chrono : 45 min de jeu
+  // + 6 min d'échauffement ». Les minutes par tour (chiffre de calage pour Romain) ne sont plus affichées depuis
+  // le 31/10/2026 : l'appli est donnée aux patients, qui n'en ont pas l'usage. Le nombre de tours est dans le
+  // sous-titre du podium.
+  function chronoPartie(chrono, tours) {
     if (!chrono || !chrono.depart || !chrono.fin || !(tours >= 1)) return "";
     // Jamais de durée négative (horloge reculée, dates inversées) : 0 au minimum.
     var jeu = Math.max(0, (chrono.fin - chrono.depart) / 60000), echauffement = Math.max(0, (chrono.depart - chrono.debut) / 60000);
     if (!isFinite(jeu)) return "";
     return "Chrono : " + texteChrono(jeu) + " de jeu" +
-      (echauffement >= 1 ? " + " + texteChrono(echauffement) + " d'échauffement" : "") +
-      " · " + (jeu / tours).toFixed(1).replace(".", ",") + " min par tour" +
-      (nbJoueurs > 1 ? " à " + nbJoueurs : " seul");
+      (echauffement >= 1 ? " + " + texteChrono(echauffement) + " d'échauffement" : "");
   }
 
   var Estimation = { minutes: minutes, texteDuree: texteDuree, resume: resume, texteChrono: texteChrono,

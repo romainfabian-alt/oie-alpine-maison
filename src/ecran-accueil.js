@@ -1,6 +1,7 @@
 (function (global) {
   // Accueil : reprise d'une partie en cours, nouvelle partie, mes parties,
-  // règles ; en bas, l'avertissement, les liens du cabinet et la signature.
+  // règles ; l'objectif de la semaine et la série, « Partager le jeu » ; en bas,
+  // l'avertissement, les liens du cabinet, le réglage d'affichage et la signature.
   var R = (typeof require !== "undefined") ? require("./referentiel.js") : global.Referentiel;
   var F = (typeof require !== "undefined") ? require("./format.js") : global.Format;
 
@@ -26,7 +27,11 @@
     andrew: picto('<path d="M12.2 4.6L19.4 19.2" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/>' +
       '<path d="M7 9.8Q10.7 14.1 10.7 16.5A3.7 3.7 0 1 1 3.3 16.5Q3.3 14.1 7 9.8Z" fill="currentColor"/>')
   };
-  var AVERTISSEMENT = "En cas de doute ou de douleur inhabituelle, parles-en à ton kiné.";
+  // L'appli peut circuler hors du cabinet (31/10/2026) : la phrase ne suppose plus qu'on a un kiné.
+  var AVERTISSEMENT = "Blessure récente, douleur ou doute : demande l'avis d'un kiné ou d'un médecin avant de jouer.";
+  var PARTAGE = picto('<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 17.5 11H16"/></g>');
+  var APPARENCES = [{ cle: "auto", libelle: "Auto" }, { cle: "clair", libelle: "Clair" }, { cle: "sombre", libelle: "Sombre" }];
   var PREFIXE = "Partie en cours";
 
   // La crête sous le titre : la Grande Motte, son drapeau, et la petite maison. Dessin de la
@@ -62,6 +67,34 @@
     return [UI.el("span", { classe: "etiquette", texte: PREFIXE }), F.typo(t.slice(debut.length))];
   }
 
+  // L'objectif de la semaine : une pastille par partie visée (pleine quand elle est jouée), la phrase, la série.
+  function blocSemaine(s) {
+    var UI = global.UI, M = global.Motivation;
+    if (!s || !M) return null;
+    var pastilles = [];
+    for (var i = 0; i < s.objectif; i++) pastilles.push(UI.el("i", { classe: "pastille-semaine" + (i < s.faites ? " faite" : "") }));
+    return UI.el("section", { classe: "semaine" + (s.atteint ? " semaine-atteinte" : ""), "aria-label": "Objectif de la semaine" }, [
+      UI.el("span", { classe: "pastilles-semaine", "aria-hidden": "true" }, pastilles),
+      UI.el("span", { classe: "semaine-textes" }, [
+        UI.el("b", { classe: "semaine-texte", texte: F.typo(M.texteSemaine(s)) }),
+        s.serie > 0 ? UI.el("span", { classe: "semaine-serie", texte: F.typo(M.texteSerie(s.serie)) }) : null
+      ])
+    ]);
+  }
+
+  // « Affichage : Auto · Clair · Sombre » : trois petits boutons à état enfoncé.
+  function reglageAffichage(actuelle, surChoix) {
+    var UI = global.UI;
+    if (!surChoix) return null;
+    return UI.el("div", { classe: "affichage", role: "group", "aria-label": "Affichage" }, [
+      UI.el("span", { classe: "affichage-lib", texte: "Affichage" })
+    ].concat(APPARENCES.map(function (a) {
+      var actif = a.cle === actuelle;
+      return UI.el("button", { type: "button", classe: "affichage-choix" + (actif ? " choisi" : ""), "aria-pressed": String(actif),
+        "data-cle": "apparence:" + a.cle, texte: a.libelle, onclick: function () { surChoix(a.cle); } });
+    })));
+  }
+
   function afficher(racine, o) {
     var UI = global.UI, doc = global.document;
     UI.vider(racine);
@@ -87,6 +120,9 @@
         UI.bouton("Mes parties", o.surHistorique),
         UI.bouton("Règles du jeu", o.surRegles)
       ]),
+      blocSemaine(o.semaine),
+      o.surPartager ? UI.el("button", { type: "button", classe: "bouton bouton-discret bouton-partage", onclick: o.surPartager },
+        [UI.svg(PARTAGE), UI.el("span", { texte: "Partager le jeu" })]) : null,
       UI.el("footer", { classe: "accueil-pied" }, [
         UI.el("p", { classe: "avertissement", texte: AVERTISSEMENT }),
         // Les deux premiers liens côte à côte, le dernier, plus long, sur sa ligne (maquette).
@@ -94,13 +130,14 @@
           return UI.el("li", { classe: i === LIENS.length - 1 ? "lien-long" : "" }, [UI.el("a", { href: l.href, target: "_blank", rel: "noopener" }, [
             l.icone && ICONES[l.icone] ? UI.svg(ICONES[l.icone]) : null, UI.el("span", { texte: l.texte })])]);
         })),
+        reglageAffichage(o.apparence || "auto", o.surApparence),
         // Le logo accompagne le nom écrit à côté : décoratif pour les lecteurs d'écran.
         UI.el("p", { classe: "signature" }, [UI.el("img", { src: "./assets/logo-cabinet.png", alt: "", width: "273", height: "280" }), "Kiné Sport Tignes"])
       ])
     ]));
   }
 
-  var EcranAccueil = { afficher: afficher, texteReprise: texteReprise, LIENS: LIENS, ICONES: ICONES, AVERTISSEMENT: AVERTISSEMENT };
+  var EcranAccueil = { afficher: afficher, texteReprise: texteReprise, LIENS: LIENS, ICONES: ICONES, AVERTISSEMENT: AVERTISSEMENT, APPARENCES: APPARENCES };
   if (typeof module !== "undefined" && module.exports) module.exports = EcranAccueil;
   else global.EcranAccueil = EcranAccueil;
 })(typeof globalThis !== "undefined" ? globalThis : this);

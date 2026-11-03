@@ -13,7 +13,7 @@
   function propre(o, cle) { return Object.prototype.hasOwnProperty.call(o, cle); }
 
   // Valeurs de départ : celles de la dernière partie quand elles sont encore
-  // valides, sinon membre inférieur, niveau 5, 45 min, petit espace. Les réglages
+  // valides, sinon membre inférieur, niveau 5, 30 min (depuis le 31/10/2026), petit espace. Les réglages
   // viennent de l'appareil (absents, abîmés, d'une ancienne version) : chaque
   // valeur inconnue retombe seule sur son défaut, rien ne lève.
   function depart(reglages) {
@@ -71,7 +71,7 @@
 
     function blocNiveau() {
       var phase = R.phaseDe(choix.niveau);
-      return bloc("Le niveau du parcours", "Plus il est haut, plus il y a d'avalanches et de crevasses. La première fois, c'est aussi ton niveau d'exercice. Tu peux régler le niveau de chacun à l'écran suivant.", [
+      return bloc("Le niveau du parcours", "Plus il est haut, plus il y a d'avalanches et de crevasses. Seul, c'est aussi ton niveau d'exercice ; à plusieurs, chacun règle le sien à l'écran suivant.", [
         segments({ classe: "segments-phases", nom: "Phase du niveau", valeurs: R.PHASES, actuelle: phase,
           libelle: function (ph) { return [ph.libelle, UI.el("small", { texte: ph.min + " à " + ph.max })]; },
           cle: function (ph) { return "phase:" + ph.min; }, surChoix: function (ph) { choix.niveau = ph.min; } }),
@@ -90,7 +90,7 @@
       var pl = o.plateau(choix.theme, choix.niveau, choix.duree);
       var resume = pl && E ? E.resume(pl, global.DUREES) : "";   // vide sans durée calculée : rien à afficher
       return bloc("La durée", "Temps de jeu, sans compter l'échauffement.", [
-        segments({ classe: "segments-3", nom: "Durée de la partie", valeurs: R.DUREES, actuelle: choix.duree,
+        segments({ classe: "segments-4", nom: "Durée de la partie", valeurs: R.DUREES, actuelle: choix.duree,
           libelle: function (d) { return [F.typo(d + " min")]; }, cle: function (d) { return "duree:" + d; }, surChoix: function (d) { choix.duree = d; } }),
         resume ? UI.el("p", { classe: "bloc-detail", texte: F.typo(resume) }) : null
       ]);

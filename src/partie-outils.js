@@ -57,7 +57,7 @@
     }
   }
 
-  // Ce que dit la zone d'annonce (lecteur d'écran) au lancer : « Léa a fait 4, case 23, Gainage latéral ».
+  // Ce que dit la zone d'annonce (lecteur d'écran) au lancer : « Léa a fait 4, case 23, Gainage de côté ».
   // Même case et même effet que la phrase affichée, dans l'ordre où on les dit à voix haute.
   function annonceLancer(p, r) {
     var debut = p.joueurs[r.joueur].prenom + " a fait " + r.de, lieu = "case " + (r.arrivee + 1), c = p.plateau.cases[r.arrivee];

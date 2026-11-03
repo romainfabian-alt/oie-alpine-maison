@@ -9,7 +9,9 @@
   //   « large » ; sans elle, les cartes se mettent côte à côte),
   //   surChangement(p) après chaque action qui change l'état, surFin(p) une fois, quand la
   //   partie est finie, surNouvelle() et surQuitter() depuis le podium et l'abandon,
-  //   surPause() (partie gardée), veille (facultatif : sinon une veille propre à l'écran).
+  //   surPause() (partie gardée), veille (facultatif : sinon une veille propre à l'écran),
+  //   propositions() (facultatif : propositions de niveau à montrer au podium, voir progression.js) et
+  //   surProposition(k, oui) quand le joueur y répond.
   // Accessibilité : une zone d'annonce (aria-live) posée dans la page, hors de #racine, dit le résultat du lancer,
   // le joueur qui doit lancer, les écrans d'annonce, le décompte des minuteurs (« 3 », « 2 », « 1 », « Temps écoulé ») et la fin de
   // partie ; après chaque redessin, le focus va au
@@ -35,7 +37,17 @@
     var env = { p: p, UI: UI, doc: doc, O: O, mode: mode, disposition: disposition, quitte: function () { return quitte; },
       agir: agir, transition: transition, verrouiller: verrouiller, dessiner: dessiner, confirmer: confirmer, bandeau: bandeau,
       boutonTerminer: boutonTerminer, boutonQuitter: boutonQuitter, quitter: quitter, nouvelle: nouvelle,
-      annoncer: annoncer, annoncerUnique: annoncerUnique };
+      annoncer: annoncer, annoncerUnique: annoncerUnique, propositions: propositions, repondre: repondre };
+
+    // Propositions de niveau du podium : l'appelant les calcule (il tient l'historique) et garde les réponses.
+    function propositions() {
+      try { return o.propositions ? o.propositions() || [] : []; } catch (e) { return []; }
+    }
+    function repondre(k, oui) {
+      if (quitte) return;
+      try { if (o.surProposition) o.surProposition(k, oui); } catch (e) { if (global.console) global.console.error(e); }
+      dessiner(function (r) { return r.querySelector ? r.querySelector(".pied-podium .bouton-principal") : null; });
+    }
 
     // Zone d'annonce pour les lecteurs d'écran : hors de #racine (chaque redessin la vide), donc elle survit aux redessins ;
     // visuellement masquée (style.css). Les messages s'ajoutent un à un, les plus anciens partent.

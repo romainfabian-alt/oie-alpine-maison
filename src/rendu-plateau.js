@@ -21,16 +21,18 @@
   var NOMS = { depart: "Départ", crevasse: "Crevasse", refuge: "Refuge", avalanche: "Avalanche", sommet: "Sommet",
     col: "Col", meteo: "Météo" };
 
-  // SEULES TROIS LONGUEURS sont prises en charge : 40, 60 et 82 cases (30, 45 et
-  // 60 min, outils/generateur.js). Chacune laisse au centre de la spirale un
-  // vide net, sans case orpheline, pour le lancer (zonesLibres) :
+  // SEULES QUATRE LONGUEURS sont prises en charge : 26, 40, 60 et 82 cases (20,
+  // 30, 45 et 60 min, outils/generateur.js). Chacune laisse au centre de la
+  // spirale un vide net, sans case orpheline, pour le lancer (zonesLibres) :
+  //   26 cases : 10 × 5, un seul tour, vide de 8 × 2 puis 8 × 1 (31/10/2026) ;
   //   40 cases : 10 × 6, vide de 7 × 2 puis 6 × 1 ;
   //   60 cases : 12 × 8, vide de 9 × 4 (maquette validée) ;
   //   82 cases : 14 × 8, vide de 10 × 3.
-  // Les seuils (48, 72) ne servent qu'à les distinguer. Une autre longueur
-  // (41 à 48, 61 à 72, plus de 82) se dessinerait encore, mais avec un trou au
-  // centre : il faut alors choisir une grille pour elle (outils de calage).
+  // Les seuils (30, 48, 72) ne servent qu'à les distinguer. Une autre longueur
+  // (27 à 30, 41 à 48, 61 à 72, plus de 82) se dessinerait encore, mais avec un
+  // trou au centre : il faut alors choisir une grille pour elle (outils de calage).
   function grille(n) {
+    if (n <= 30) return { colonnes: 10, lignes: 5 };
     if (n <= 48) return { colonnes: 10, lignes: 6 };
     if (n <= 72) return { colonnes: 12, lignes: 8 };
     return { colonnes: Math.max(14, Math.ceil((n + 30) / 8)), lignes: 8 };
@@ -101,6 +103,9 @@
     return "#" + rgb.map(function (v) { var h = Math.round(v).toString(16); return h.length < 2 ? "0" + h : h; }).join("");
   }
   function melanger(a, b, t) { return [0, 1, 2].map(function (k) { return a[k] + (b[k] - a[k]) * t; }); }
+  // Cran de teinte (0 à 10) posé en classe sur chaque case : le thème sombre (style.css, « nuit sapin ») y met
+  // sa propre teinte de nuit, la teinte claire ci-dessous restant celle du thème clair.
+  function cranTeinte(i, n) { return "teinte-" + Math.round((n > 1 ? i / (n - 1) : 0) * 10); }
   function teinte(i, n, speciale) {
     var t = n > 1 ? i / (n - 1) : 0, k = t <= PALIERS[1][0] ? 0 : 1;
     var a = PALIERS[k], b = PALIERS[k + 1];
@@ -229,7 +234,7 @@
         ? '<text class="case-cible" x="' + (COTE - 10) + '" y="' + yHaut + '" text-anchor="end">vers ' + vers + "</text>" : "";
       var fond = type === "sommet" ? "" : ' style="fill:' + teinte(i, n, special) + '"';
       morceaux.push('<g class="' + classes + '" transform="translate(' + x + "," + y + ')">' +
-        '<rect width="' + COTE + '" height="' + COTE + '" rx="10"' + fond + '/>' +
+        '<rect class="case-fond' + (type === "sommet" ? "" : " " + cranTeinte(i, n)) + '" width="' + COTE + '" height="' + COTE + '" rx="10"' + fond + '/>' +
         '<text class="case-num" x="11" y="' + yHaut + '">' + (i + 1) + "</text>" + cible + corps +
         '<text class="case-alt" x="' + (COTE / 2) + '" y="' + (COTE - 14) + '" text-anchor="middle">' +
         altitude(plateau.altitudes[i]) + "</text></g>");
@@ -276,7 +281,7 @@
   }
 
   var RenduPlateau = { grille: grille, spirale: spirale, zonesLibres: zonesLibres, svg: svg, ligniser: ligniser,
-    teinte: teinte, esc: esc, altitude: altitude, couleurTexte: couleurTexte, initiale: initiale, visibles: visibles,
+    teinte: teinte, cranTeinte: cranTeinte, esc: esc, altitude: altitude, couleurTexte: couleurTexte, initiale: initiale, visibles: visibles,
     typeCase: typeCase, destination: destination, COULEURS: COULEURS, NOMS: NOMS, ICONES: ICONES };
   if (typeof module !== "undefined" && module.exports) module.exports = RenduPlateau;
   else global.RenduPlateau = RenduPlateau;

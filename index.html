@@ -13,6 +13,17 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/icone-180.png">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Thème posé avant le premier dessin (pas d'éclair blanc en mode sombre) ; src/app.js le tient ensuite à jour.
+    (function () {
+      var a = "auto", sombre = false, html = document.documentElement;
+      try { a = JSON.parse(localStorage.getItem("oieMaison.apparence")) || "auto"; } catch (e) { a = "auto"; }
+      if (a !== "clair" && a !== "sombre") a = "auto";
+      try { sombre = a === "sombre" || (a === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { sombre = a === "sombre"; }
+      html.setAttribute("data-apparence", a);
+      html.setAttribute("data-theme", sombre ? "sombre" : "clair");
+    })();
+  </script>
 </head>
 <body class="mode-etroit">
   <div id="racine"></div>
@@ -28,6 +39,7 @@
   <script src="contenu/chaines-sports.js"></script>
   <script src="contenu/chaines-mobilite.js"></script>
   <script src="contenu/evenements.js"></script>
+  <script src="contenu/dessins.js"></script>
   <script src="contenu/plateaux.js"></script>
   <script src="contenu/durees.js"></script>
   <script src="src/bibliotheque.js"></script>
@@ -35,6 +47,8 @@
   <script src="src/resolution.js"></script>
   <script src="src/regles.js"></script>
   <script src="src/sauvegarde.js"></script>
+  <script src="src/progression.js"></script>
+  <script src="src/motivation.js"></script>
   <script src="src/parcours.js"></script>
   <script src="src/estimation.js"></script>
   <script src="src/minuteur.js"></script>

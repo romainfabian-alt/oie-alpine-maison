@@ -13,6 +13,12 @@
   // innerHeight, localStorage, navigator, addEventListener, setTimeout, scrollTo, location), document, racine.
 
   var MESSAGE_SOUCI = "Un souci est survenu.";
+  // « Partager le jeu » : le titre, une phrase, et l'adresse de la page ouverte (sans « index.html », ni ancre ni
+  // paramètre), c'est-à-dire celle du site public une fois l'appli en ligne.
+  var PARTAGE_TITRE = "L'Oie Alpine à la maison";
+  var PARTAGE_TEXTE = "Un jeu de l'oie d'exercices sans matériel, à faire chez soi, seul ou en famille.";
+  // Couleur de la barre du navigateur (Android) selon l'affichage : sapin en clair, nuit sapin en sombre.
+  var THEME_CLAIR = "#2F4639", THEME_SOMBRE = "#16221B";
   var MESSAGE_SOUCI_GARDEE = "Un souci est survenu. Ta partie est enregistrée, tu peux la reprendre.";
   var DELAI_MODE = 150;        // ms : on laisse la fenêtre finir de se redimensionner
   var DELAI_ORIENTATION = 500; // ms : iOS annonce parfois l'ancienne taille juste après un changement d'orientation
@@ -74,6 +80,9 @@
     // même forme que les réglages enregistrés (niveau du parcours, joueurs). Oublié dès qu'une partie commence ou
     // qu'on repart de l'accueil.
     var brouillonJoueurs = null;
+    // Propositions de niveau de la dernière partie finie (progression.js), montrées au podium, avec la réponse donnée
+    // (null tant que le joueur n'a pas répondu). Remises à zéro à chaque partie lancée.
+    var propositionsFin = [];
 
     // ------------------------------------------------------------------ mise en page
     function champEnSaisie() {
@@ -179,9 +188,29 @@
     }
 
     // Appelé une seule fois, dès que la partie est finie (même si le podium n'est pas encore affiché).
+    // Les propositions de niveau se calculent sur l'historique avec cette partie en tête, même si le stockage
+    // a refusé de l'écrire (plein) : sinon on proposerait sur la partie d'avant.
     function finir(p) {
-      sauvegarde.ajouterHistorique(global.Sauvegarde.entree(p, Date.now()));
+      var e = global.Sauvegarde.entree(p, Date.now()), avant = sauvegarde.lireHistorique();
+      sauvegarde.ajouterHistorique(e);
       sauvegarde.effacerPartie();
+      try {
+        propositionsFin = global.Progression.propositions([e].concat(avant)).map(function (x) { x.reponse = null; return x; });
+      } catch (err) { propositionsFin = []; }
+      try {   // carnet des sommets : le thème est coché à la première arrivée au sommet
+        var carnet = sauvegarde.lireCarnet(), coche = global.Motivation.cocher(carnet, e);
+        if (coche !== carnet) sauvegarde.ecrireCarnet(coche);
+      } catch (err2) { /* sans gravité : le carnet reste tel quel */ }
+    }
+
+    // « Oui » enregistre le nouveau niveau dans les réglages : la partie suivante le propose d'office.
+    function repondreProposition(k, oui) {
+      var pr = propositionsFin[k];
+      if (!pr || pr.reponse !== null) return;
+      pr.reponse = !!oui;
+      if (!oui) return;
+      var r = global.Progression.appliquer(sauvegarde.lireReglages(), pr);
+      if (r) sauvegarde.ecrireReglages(r);
     }
 
     function partieEnCours() { return partieActive && ecranPartieActif && partieActive.phase !== "fini" ? partieActive : null; }
@@ -209,10 +238,12 @@
       enErreur = false;
       detruirePartieActive();
       partieActive = p;
+      propositionsFin = [];
       ecranPartieActif = global.EcranPartie.afficher(racine, {
         partie: p, mode: mode, veille: veille,
         taille: function () { return { largeur: fen.innerWidth, hauteur: fen.innerHeight }; },
         surChangement: enregistrer, surFin: finir,
+        propositions: function () { return propositionsFin; }, surProposition: repondreProposition,
         // « Nouvelle partie » du podium : l'écran s'est déjà détruit lui-même.
         surNouvelle: function () { ecranPartieActif = null; partieActive = null; choix(null); },
         // « Retour à l'accueil » du podium et « Abandonner » : la partie en cours est effacée, rien dans l'historique.
@@ -239,6 +270,42 @@
       lancerPartie(p);   // l'enregistre aussitôt : la prochaine absence se compte depuis maintenant
     });
 
+    // ------------------------------------------------------------------ affichage clair, sombre ou auto
+    // Posés sur <html> : data-apparence (le choix : auto, clair ou sombre) et data-theme (le thème effectif : sombre
+    // pour « sombre », et pour « auto » quand le téléphone est en sombre ; clair sinon). style.css redéfinit les
+    // couleurs sous :root[data-theme="sombre"]. index.html les pose déjà avant le premier dessin (pas d'éclair blanc).
+    function appliquerApparence(a) {
+      try {
+        var html = doc.documentElement;
+        var sombre = a === "sombre" || (a === "auto" && !!fen.matchMedia && fen.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (html && html.setAttribute) { html.setAttribute("data-apparence", a); html.setAttribute("data-theme", sombre ? "sombre" : "clair"); }
+        var metas = doc.querySelectorAll ? doc.querySelectorAll('meta[name="theme-color"]') : [];
+        for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", sombre ? THEME_SOMBRE : THEME_CLAIR);
+      } catch (e) { /* sans gravité : l'affichage reste celui du téléphone */ }
+    }
+
+    // ------------------------------------------------------------------ partager le jeu
+    // La feuille de partage du téléphone ; à défaut, le lien copié ; à défaut encore, le lien affiché.
+    function adresse() {
+      try { return String(fen.location.href).split("#")[0].split("?")[0].replace(/index\.html$/, ""); } catch (e) { return ""; }
+    }
+    function partager() {
+      var n = fen.navigator, lien = adresse();
+      function montrer(titre) { UI.modal(titre, lien, [{ texte: "Fermer", classe: "bouton-principal" }]); }
+      try {
+        if (n && n.share) {
+          var r = n.share({ title: PARTAGE_TITRE, text: PARTAGE_TEXTE, url: lien });
+          if (r && r.catch) r.catch(function () { /* partage annulé : rien à dire */ });
+          return;
+        }
+        if (n && n.clipboard && n.clipboard.writeText) {
+          n.clipboard.writeText(lien).then(function () { montrer("Lien copié"); }, function () { montrer("Partager le jeu"); });
+          return;
+        }
+      } catch (e) { /* on montre le lien */ }
+      montrer("Partager le jeu");
+    }
+
     // ------------------------------------------------------------------ les écrans
     // souci : revenir à l'accueil après une erreur, avec un message court (rien de technique).
     function afficherAccueil(souci) {
@@ -258,7 +325,15 @@
             { texte: "Annuler" }, { texte: "Nouvelle partie", classe: "bouton-principal", action: function () { choix(null); } }]);
         },
         surHistorique: function () { historique(); },
-        surRegles: function () { regles(); }
+        surRegles: function () { regles(); },
+        semaine: global.Motivation.resume(sauvegarde.lireHistorique(), sauvegarde.lireObjectif(), Date.now()),
+        surPartager: partager,
+        apparence: sauvegarde.lireApparence(),
+        surApparence: function (a) {
+          sauvegarde.ecrireApparence(a);
+          appliquerApparence(a);
+          global.UI.surPlace(function () { afficherAccueil(false); donnerLeFocus('[data-cle="apparence:' + a + '"]'); });
+        }
       });
       if (souci) poserAvis(r ? MESSAGE_SOUCI_GARDEE : MESSAGE_SOUCI);
       enHaut();
@@ -282,6 +357,12 @@
     var historique = nav(function () {
       enErreur = false;
       global.EcranHistorique.afficher(racine, { historique: sauvegarde.lireHistorique(), maintenant: Date.now(),
+        objectif: sauvegarde.lireObjectif() || global.Motivation.OBJECTIF_DEFAUT, carnet: sauvegarde.lireCarnet(),
+        surObjectif: function (n, cle) {
+          if (!global.Motivation.objectifValide(n)) return;
+          sauvegarde.ecrireObjectif(n);
+          global.UI.surPlace(function () { historique(); donnerLeFocus('[data-cle="' + cle + '"]'); });
+        },
         // Le bouton « Tout effacer » disparaît avec la liste : le focus passe au bouton « Retour ».
         surEffacer: function () { sauvegarde.effacerHistorique(); historique(); donnerLeFocus(".bouton-retour"); },
         surRetour: function () { accueil(false); } });
@@ -310,13 +391,15 @@
 
     // Les réglages sont gardés au moment où la partie commence (les règles illustrées n'ont pas de retour) : ils
     // préremplissent « Ta partie » et « Les grimpeurs » la fois suivante.
+    // Les règles illustrées ne s'affichent qu'à la première partie de l'appareil (historique vide) ; ensuite on va
+    // droit à l'échauffement, et les règles restent dans l'accueil (décision du 31/10/2026).
     var commencer = nav(function (c, pl, liste) {
       brouillonJoueurs = null;
       sauvegarde.ecrireReglages({ theme: c.theme, niveau: c.niveau, duree: c.duree, espace: c.espace,
         joueurs: liste.map(function (j) { return { prenom: j.prenom, niveau: j.niveau, filtres: j.filtres }; }) });
-      global.EcranRegles.afficher(racine, { surSuite: nav(function () {
-        lancerPartie(global.Regles.creerPartie(pl, liste, contexte(), { espace: c.espace }));
-      }) });
+      var partir = nav(function () { lancerPartie(global.Regles.creerPartie(pl, liste, contexte(), { espace: c.espace })); });
+      if (sauvegarde.lireHistorique().length) { partir(); return; }
+      global.EcranRegles.afficher(racine, { surSuite: partir });
       enHaut();
     });
 
@@ -403,6 +486,12 @@
     }
 
     appliquerMode();
+    appliquerApparence(sauvegarde.lireApparence());
+    // En « auto », le téléphone qui passe en sombre (le soir) change la couleur de la barre du navigateur.
+    try {
+      var requete = fen.matchMedia ? fen.matchMedia("(prefers-color-scheme: dark)") : null;
+      if (requete && requete.addEventListener) brancher(requete, "change", function () { appliquerApparence(sauvegarde.lireApparence()); });
+    } catch (e) { /* navigateur sans matchMedia : sans gravité */ }
     brancher(fen, "resize", surRedimension);
     brancher(fen, "orientationchange", surOrientation);
     brancher(doc, "focusout", surRedimension);   // le clavier se referme : on recompte la mise en page

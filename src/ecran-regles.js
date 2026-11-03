@@ -32,7 +32,7 @@
     ] },
     { titre: "Le piolet", points: [PIOLET.effet] },
     { titre: "Précisions sur les cases", points: [
-      "Crevasse : le gainage est tiré au hasard parmi le gainage antérieur, latéral ou postérieur.",
+      "Crevasse : le gainage est tiré au hasard parmi le gainage face, de côté ou dos.",
       "Météo : une seule carte pour tout le monde, qui remplace l'effort individuel de ce tour."
     ] },
     { titre: "Fin de partie", points: [
@@ -134,7 +134,9 @@
   function ligneCaseSpeciale(c) { return ligneCase(c, c.type === "sommet" ? "case-sommet" : ""); }
   function lignePiolet() { return ligneCase({ type: "piolet", nom: PIOLET.nom, effet: PIOLET.effet, solo: "" }, "case-piolet"); }
 
-  // Avant l'échauffement : la version illustrée, pour les patients. Un seul bouton : on ne saute pas les règles.
+  // Avant l'échauffement de la toute première partie : la version illustrée, pour les patients. Un seul bouton.
+  // La consigne de sécurité n'y est pas : elle est au pied de l'échauffement, juste avant « C'est parti », et
+  // ne s'affiche ainsi qu'une fois par partie (décision du 31/10/2026).
   function afficherIllustre(racine, o) {
     var UI = global.UI;
     function etape(e, i) {
@@ -152,7 +154,6 @@
         UI.el("div", { classe: "bandeau-gauche" }, [UI.el("h2", { classe: "titre-ecran", texte: "Comment on joue" })])
       ]),
       UI.el("main", { classe: "illu" }, [
-        encadreSecurite(),
         UI.el("ol", { classe: "illu-etapes" }, ETAPES.map(etape)),
         UI.el("h3", { classe: "regles-titre", texte: "Les cases à connaître" }),
         UI.el("ul", { classe: "cases-liste" }, CASES.map(ligneCaseSpeciale)),
